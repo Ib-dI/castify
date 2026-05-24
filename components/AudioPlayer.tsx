@@ -1,10 +1,38 @@
 "use client"
 
+import { useCallback, useEffect, useRef, useState } from "react"
 import Image from "next/image"
+import { FastAverageColor } from "fast-average-color"
 import { usePlayer } from "./PlayerProvider"
+
+const fac = new FastAverageColor()
+const GRADIENT_ALPHA = 0.45
 
 export function AudioPlayer() {
   const { episode, podcast, audioRef, setIsPlaying } = usePlayer()
+  const [gradientColor, setGradientColor] = useState<string | null>(null)
+  const mountedRef = useRef(true)
+
+  useEffect(() => () => { mountedRef.current = false }, [])
+
+  useEffect(() => {
+    setGradientColor(null)
+  }, [episode?.trackId])
+
+  const handleArtworkLoad = useCallback((e: React.SyntheticEvent<HTMLImageElement>) => {
+    fac
+      .getColorAsync(e.currentTarget)
+      .then((color) => {
+        if (!mountedRef.current) return
+        const [r, g, b] = color.value
+        setGradientColor(`rgba(${r}, ${g}, ${b}, ${GRADIENT_ALPHA})`)
+      })
+      .catch((err) => {
+        if (process.env.NODE_ENV === 'development') {
+          console.warn('[AudioPlayer] color extraction failed', err)
+        }
+      })
+  }, [])
 
   if (!episode) return null
 
@@ -14,7 +42,14 @@ export function AudioPlayer() {
     podcast?.artworkUrl100
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 border-t bg-card shadow-xl">
+    <div
+      className="fixed bottom-0 left-0 right-0 z-50 border-t bg-card shadow-xl transition-[background-image] duration-700"
+      style={
+        gradientColor
+          ? { backgroundImage: `linear-gradient(to right, ${gradientColor}, transparent)` }
+          : undefined
+      }
+    >
       <div className="mx-auto flex max-w-225 items-center gap-3 p-3">
         {artwork && (
           <Image
@@ -23,6 +58,8 @@ export function AudioPlayer() {
             width={48}
             height={48}
             className="shrink-0 rounded"
+            crossOrigin="anonymous"
+            onLoad={handleArtworkLoad}
           />
         )}
         <div className="hidden min-w-0 flex-1 sm:block">

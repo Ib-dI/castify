@@ -142,7 +142,8 @@ export function MiniPlayer() {
               isPlaying={isPlaying}
               onClick={handlePlayPause}
               size={56}
-              variant="mini"
+              circleColor="white"
+              iconColor="rgba(0,0,0,0.75)"
             />
             <SkipButton seconds={30} direction="forward" onClick={handleSkipForward} size={44} />
           </div>

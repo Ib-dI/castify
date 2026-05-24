@@ -1,7 +1,7 @@
 "use client"
 
-import { useCallback, useMemo, useRef, useState } from "react"
 import { generateWaveform } from "@/lib/waveform"
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 const BARS = 50
 
@@ -34,9 +34,25 @@ export function WaveformBar({
   const containerRef = useRef<HTMLDivElement>(null)
   const [isDragging, setIsDragging] = useState(false)
   const [dragRatio, setDragRatio] = useState(0)
+  // Maintient la position visuelle après le release, jusqu'à ce que l'audio confirme le seek
+  const [pendingScrubRatio, setPendingScrubRatio] = useState<number | null>(null)
 
   const progress = duration > 0 ? position / duration : 0
-  const displayRatio = isDragging ? dragRatio : progress
+
+  // Efface le pending scrub dès que l'audio rattrape la position demandée (±3s)
+  useEffect(() => {
+    if (pendingScrubRatio !== null && duration > 0) {
+      if (Math.abs(position - pendingScrubRatio * duration) < 3) {
+        startTransition(() => setPendingScrubRatio(null))
+      }
+    }
+  }, [position, duration, pendingScrubRatio])
+
+  const displayRatio = isDragging
+    ? dragRatio
+    : pendingScrubRatio !== null
+      ? pendingScrubRatio
+      : progress
   const remaining = Math.max(0, duration - position)
 
   const getRatio = useCallback((clientX: number): number => {
@@ -66,6 +82,7 @@ export function WaveformBar({
     (e: React.PointerEvent) => {
       if (!isDragging) return
       const ratio = getRatio(e.clientX)
+      setPendingScrubRatio(ratio)  // garde la position visuelle jusqu'à confirmation audio
       setIsDragging(false)
       onSeek(ratio * duration)
     },
@@ -135,7 +152,7 @@ export function WaveformBar({
         />
       </div>
 
-      <div className="flex justify-between text-xs text-white/60 -mt-1">
+      <div className="flex justify-between tabular-nums text-xs text-white/60 -mt-1">
         <span>{formatTime(position)}</span>
         <span>-{formatTime(remaining)}</span>
       </div>

@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { motion, useAnimation, type PanInfo } from "framer-motion"
+import { motion, useAnimation, useDragControls, type PanInfo } from "framer-motion"
 import { ChevronDown } from "lucide-react"
 import { fac } from "@/lib/colorExtractor"
 import { upgradeArtwork } from "@/lib/utils"
@@ -27,6 +27,12 @@ export function ScreenPlayer() {
   const [rgb, setRgb] = useState<[number, number, number] | null>(null)
   const mountedRef = useRef(true)
   const controls = useAnimation()
+  const dragControls = useDragControls()
+
+  const startDismiss = useCallback(
+    (e: React.PointerEvent) => dragControls.start(e),
+    [dragControls]
+  )
 
   useEffect(() => {
     void controls.start({ y: 0, transition: { type: "spring", damping: 32, stiffness: 300 } })
@@ -97,27 +103,34 @@ export function ScreenPlayer() {
       animate={controls}
       exit={{ y: "100%", transition: { duration: 0 } }}
       drag="y"
+      dragControls={dragControls}
+      dragListener={false}
       dragConstraints={{ top: 0 }}
       dragElastic={{ top: 0.05 }}
       dragMomentum={false}
       onDragEnd={handleDragEnd}
     >
-      {/* Header */}
-      <div className="w-full relative flex items-center justify-center px-4 py-1 shrink-0">
-        
-          <button
-            onClick={closeScreen}
-            className="absolute left-2 -top-1 flex h-10 w-10 items-center justify-center rounded-full text-white/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
-            aria-label="Fermer le lecteur"
-          >
-            <ChevronDown className="h-6 w-6" />
-          </button>
-          <p className="text-xs uppercase tracking-widest text-white/50">En cours</p>
-        
+      {/* Header — drag zone */}
+      <div
+        className="w-full relative flex items-center justify-center px-4 py-1 shrink-0 cursor-grab active:cursor-grabbing select-none touch-none"
+        onPointerDown={startDismiss}
+      >
+        <button
+          onClick={closeScreen}
+          onPointerDown={(e) => e.stopPropagation()}
+          className="absolute left-2 -top-1 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-white/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+          aria-label="Fermer le lecteur"
+        >
+          <ChevronDown className="h-6 w-6" />
+        </button>
+        <p className="text-xs uppercase tracking-widest text-white/50">En cours</p>
       </div>
 
-      {/* Artwork */}
-      <div className="shrink-0 flex justify-center px-8 py-1">
+      {/* Artwork — drag zone */}
+      <div
+        className="shrink-0 flex justify-center px-8 py-1 cursor-grab active:cursor-grabbing select-none touch-none"
+        onPointerDown={startDismiss}
+      >
         {artwork && (
           <motion.div
             layoutId="player-artwork"
@@ -137,13 +150,13 @@ export function ScreenPlayer() {
 
       {/* Titre + podcast */}
       <div className="shrink-0 px-6">
-        <h2 className="line-clamp-2 text-xl font-bold leading-tight text-white">
+        <h2 className="line-clamp-2 text-xl font-bold leading-tight font-libre-baskerville text-white">
           {episode.trackName}
         </h2>
         <p className="mt-1 text-sm font-medium text-white/50">{podcast?.collectionName}</p>
       </div>
 
-      {/* Waveform progress bar */}
+      {/* Waveform */}
       <div className="shrink-0 px-6 w-full">
         <WaveformBar
           trackId={episode.trackId}
@@ -155,9 +168,9 @@ export function ScreenPlayer() {
       </div>
 
       {/* Contrôles */}
-      <div className="shrink-0 flex items-center justify-center gap-6 px-6 ">
+      <div className="shrink-0 flex items-center justify-center gap-8 px-6 ">
         <SkipButton seconds={15} direction="back" onClick={handleSkipBack} size={52} />
-        <PlayPauseButton isPlaying={isPlaying} onClick={handlePlayPause} size={80} />
+        <PlayPauseButton isPlaying={isPlaying} onClick={handlePlayPause} size={72} circleColor="white" iconColor={bgColor} />
         <SkipButton seconds={30} direction="forward" onClick={handleSkipForward} size={52} />
       </div>
 

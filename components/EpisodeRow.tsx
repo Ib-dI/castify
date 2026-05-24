@@ -2,7 +2,7 @@
 
 import { usePlayer } from "./PlayerProvider"
 import { PlayPauseButton } from "./PlayPauseButton"
-import { formatDuration } from "@/lib/utils"
+import { cn, formatDuration } from "@/lib/utils"
 import type { Episode, Podcast } from "@/lib/getPodcast"
 
 interface EpisodeRowProps {
@@ -53,7 +53,10 @@ export function EpisodeRow({ episode, podcast }: EpisodeRowProps) {
         isPlaying={isCurrentlyPlaying}
         onClick={handleClick}
         size={44}
-        variant="mini"
+        className={cn(
+          "bg-muted text-muted-foreground",
+          isActive && "bg-primary text-primary-foreground",
+        )}
       />
     </div>
   )

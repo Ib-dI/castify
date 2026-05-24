@@ -1,21 +1,17 @@
 "use client"
 
-import { useEffect, useRef } from "react"
-import Lottie, { type LottieRefCurrentProps } from "lottie-react"
-import largeAnimation from "@/assets/lottie/large_play_button.json"
-import miniAnimation from "@/assets/lottie/mini_player_play_button.json"
-
-// Pocket Casts frame map (20 frames @ 60fps)
-// 0 = pause icon, 10 = play icon, 20 = pause icon (end of cycle)
-const FRAME_PAUSE = 0
-const FRAME_PLAY = 10
-const FRAME_END = 20
+import { motion } from "framer-motion"
+import { cn } from "@/lib/utils"
 
 interface PlayPauseButtonProps {
   isPlaying: boolean
   onClick: () => void
   size?: number
-  variant?: "large" | "mini"
+  className?: string
+  /** Couleur explicite de l'icône (ex: bgColor du ScreenPlayer pour l'effet Pocket Casts). Sinon currentColor. */
+  iconColor?: string
+  /** Couleur explicite du cercle. Sinon la classe bg-* de className s'applique. */
+  circleColor?: string
   disabled?: boolean
 }
 
@@ -23,46 +19,71 @@ export function PlayPauseButton({
   isPlaying,
   onClick,
   size = 72,
-  variant = "large",
+  className,
+  iconColor,
+  circleColor,
   disabled = false,
 }: PlayPauseButtonProps) {
-  const lottieRef = useRef<LottieRefCurrentProps>(null)
-  const isMountedRef = useRef(false)
-
-  useEffect(() => {
-    if (!isMountedRef.current) {
-      isMountedRef.current = true
-      // Afficher l'icône correcte immédiatement sans animation
-      lottieRef.current?.goToAndStop(isPlaying ? FRAME_PAUSE : FRAME_PLAY, true)
-      return
-    }
-
-    if (isPlaying) {
-      // Transition play → pause
-      lottieRef.current?.playSegments([FRAME_PLAY, FRAME_END], true)
-    } else {
-      // Transition pause → play
-      lottieRef.current?.playSegments([FRAME_PAUSE, FRAME_PLAY], true)
-    }
-  }, [isPlaying])
-
-  const animationData = variant === "mini" ? miniAnimation : largeAnimation
+  const iconSize = Math.round(size * 0.44)
+  const fill = iconColor ?? "currentColor"
 
   return (
-    <button
+    <motion.button
       onClick={onClick}
       disabled={disabled}
+      whileTap={{ scale: 0.91 }}
+      transition={{ type: "spring", stiffness: 400, damping: 20 }}
       aria-label={isPlaying ? "Pause" : "Lecture"}
-      className={`flex items-center rotate-0 justify-center rounded-full transition-transform active:scale-95 disabled:opacity-40 ${variant === "mini" ? "bg-gray-600/30" : "bg-white"}`}
-      style={{ width: size, height: size }}
+      className={cn(
+        "relative flex shrink-0 items-center justify-center rounded-full",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current/40",
+        "disabled:opacity-40",
+        className,
+      )}
+      style={{
+        width: size,
+        height: size,
+        backgroundColor: circleColor,
+        transition: "background-color 0.4s ease, color 0.4s ease",
+      }}
     >
-      <Lottie
-        lottieRef={lottieRef}
-        animationData={animationData}
-        autoplay={false}
-        loop={false}
-        style={{ width: size * 0.6, height: size * 0.6 }}
-      />
-    </button>
+      {/* Play triangle */}
+      <svg
+        width={iconSize}
+        height={iconSize}
+        viewBox="0 0 24 24"
+        aria-hidden
+        style={{
+          position: "absolute",
+          fill,
+          transition: "fill 0.4s ease, opacity 0.15s ease, transform 0.15s ease",
+          transitionDelay: isPlaying ? "0ms, 0ms, 0ms" : "0ms, 55ms, 55ms",
+          opacity: isPlaying ? 0 : 1,
+          transform: isPlaying ? "scale(0.55)" : "scale(1)",
+          marginLeft: "2px",
+        }}
+      >
+        <path d="M6.5 4.5c-0.9-0.6-2 0-2 1.2v12.6c0 1.2 1.1 1.8 2 1.2l12.5-6.3c0.9-0.5 0.9-1.9 0-2.4z" />
+      </svg>
+
+      {/* Pause bars */}
+      <svg
+        width={iconSize}
+        height={iconSize}
+        viewBox="0 0 24 24"
+        aria-hidden
+        style={{
+          position: "absolute",
+          fill,
+          transition: "fill 0.4s ease, opacity 0.15s ease, transform 0.15s ease",
+          transitionDelay: isPlaying ? "0ms, 55ms, 55ms" : "0ms, 0ms, 0ms",
+          opacity: isPlaying ? 1 : 0,
+          transform: isPlaying ? "scale(1)" : "scale(0.55)",
+        }}
+      >
+        <rect x="4" y="4" width="7" height="16" rx="2" />
+        <rect x="14" y="4" width="7" height="16" rx="2" />
+      </svg>
+    </motion.button>
   )
 }

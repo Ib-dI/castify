@@ -37,6 +37,7 @@ export function PlayerShelf() {
     playbackRate, setPlaybackRate, pause } = usePlayer()
   // const router = useRouter()
   const [sleepIndex, setSleepIndex] = useState(0)
+  const [sleepAnnouncement, setSleepAnnouncement] = useState("")
   const sleepTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const lottieRef = useRef<LottieRefCurrentProps>(null)
 
@@ -65,7 +66,16 @@ export function PlayerShelf() {
   }, [playbackRate, setPlaybackRate])
 
   const handleSleep = useCallback(() => {
-    setSleepIndex((i) => (i + 1) % SLEEP_PRESETS.length)
+    setSleepIndex((i) => {
+      const next = (i + 1) % SLEEP_PRESETS.length
+      const nextSleep = SLEEP_PRESETS[next]
+      setSleepAnnouncement(
+        nextSleep === null
+          ? "Minuterie désactivée"
+          : `Minuterie activée : ${formatSleep(nextSleep)}`
+      )
+      return next
+    })
   }, [])
 
   const handleShare = useCallback(async () => {
@@ -90,13 +100,24 @@ export function PlayerShelf() {
 
   return (
     <div className="flex h-14 w-full items-center justify-evenly rounded-xl bg-white/10">
+      {/* Screen reader announcements */}
+      <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {sleepAnnouncement}
+      </span>
+
       {/* Effects / Speed */}
-      <button onClick={handleSpeed} className={btnCls} aria-label="Vitesse">
-        <span className="text-xs font-bold text-white">{playbackRate}×</span>
+      <button
+        onClick={handleSpeed}
+        className={btnCls}
+        aria-label={`Vitesse de lecture : ${playbackRate}×`}
+      >
+        <span aria-live="polite" aria-atomic="true" className="text-xs font-bold text-white">
+          {playbackRate}×
+        </span>
       </button>
 
       {/* Sleep */}
-      <button onClick={handleSleep} className={btnCls} aria-label="Minuterie">
+      <button onClick={handleSleep} className={`${btnCls} scale-125`} aria-label="Minuterie de sommeil">
         <div className="relative h-5 w-5">
           <Lottie
             lottieRef={lottieRef}
@@ -107,7 +128,7 @@ export function PlayerShelf() {
           />
         </div>
         {isSleepActive && (
-          <span className="text-[10px] text-white/80">{formatSleep(currentSleep)}</span>
+          <span className="text-xs text-white/80">{formatSleep(currentSleep)}</span>
         )}
       </button>
 
@@ -162,7 +183,7 @@ export function PlayerShelf() {
       </button> */}
 
       {/* More — inactif */}
-      <button className={`${btnCls} ${inactiveCls}`} aria-label="Plus" disabled>
+      <button className={`${btnCls} ${inactiveCls} rotate-90`} aria-label="Plus" disabled>
         <MoreHorizontal className={iconCls} />
       </button>
     </div>

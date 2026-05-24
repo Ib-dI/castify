@@ -1,0 +1,36 @@
+import Image from "next/image"
+import Link from "next/link"
+import type { Podcast } from "@/lib/getPodcast"
+
+interface PodcastCardProps {
+  podcast: Podcast
+}
+
+export function PodcastCard({ podcast }: PodcastCardProps) {
+  const artwork = podcast.artworkUrl600 ?? podcast.artworkUrl100
+
+  return (
+    <Link
+      href={`/podcast/${podcast.collectionId}`}
+      className="group flex flex-col gap-2 rounded-xl p-2 transition-colors hover:bg-muted"
+    >
+      <div className="relative aspect-square w-full overflow-hidden rounded-lg shadow-sm group-hover:shadow-md transition-shadow">
+        <Image
+          src={artwork}
+          alt={podcast.collectionName}
+          fill
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+          className="object-cover"
+        />
+      </div>
+      <div className="px-1">
+        <p className="line-clamp-2 text-sm font-medium leading-tight">
+          {podcast.collectionName}
+        </p>
+        <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
+          {podcast.artistName}
+        </p>
+      </div>
+    </Link>
+  )
+}

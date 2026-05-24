@@ -29,10 +29,10 @@ export default function RootLayout({
       lang="fr"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="mx-auto flex min-h-screen max-w-225 flex-col bg-background font-sans text-sm">
+      <body className="min-h-screen bg-background font-sans text-sm">
         <PlayerProvider>
           <Header />
-          <main className="flex-1 p-4 pb-24">
+          <main className="mx-auto max-w-225 px-4 pt-4 pb-24">
             {children}
           </main>
           <PlayerArea />

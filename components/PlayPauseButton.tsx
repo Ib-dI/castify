@@ -53,7 +53,7 @@ export function PlayPauseButton({
       onClick={onClick}
       disabled={disabled}
       aria-label={isPlaying ? "Pause" : "Lecture"}
-      className={`flex items-center justify-center rounded-full transition-transform active:scale-95 disabled:opacity-40 ${variant === "mini" ? "bg-gray-600/30" : "bg-white"}`}
+      className={`flex items-center rotate-0 justify-center rounded-full transition-transform active:scale-95 disabled:opacity-40 ${variant === "mini" ? "bg-gray-600/30" : "bg-white"}`}
       style={{ width: size, height: size }}
     >
       <Lottie
@@ -61,7 +61,7 @@ export function PlayPauseButton({
         animationData={animationData}
         autoplay={false}
         loop={false}
-        style={{ width: size * 0.65, height: size * 0.65 }}
+        style={{ width: size * 0.6, height: size * 0.6 }}
       />
     </button>
   )

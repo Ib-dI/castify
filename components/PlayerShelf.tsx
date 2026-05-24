@@ -1,20 +1,20 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { useRouter } from "next/navigation"
+// import { useRouter } from "next/navigation"
 import Lottie, { type LottieRefCurrentProps } from "lottie-react"
 import {
-  SlidersHorizontal,
+  // SlidersHorizontal,
   Star,
-  FileText,
-  Download,
+  // FileText,
+  // Download,
   Share2,
-  ExternalLink,
-  Cast,
-  CheckCircle,
-  Bookmark,
-  Archive,
-  ListPlus,
+  // ExternalLink,
+  // Cast,
+  // CheckCircle,
+  // Bookmark,
+  // Archive,
+  // ListPlus,
   MoreHorizontal,
 } from "lucide-react"
 import sleepAnimation from "@/assets/lottie/sleep_button.json"
@@ -31,8 +31,11 @@ function formatSleep(seconds: number | null): string {
 }
 
 export function PlayerShelf() {
-  const { episode, podcast, playbackRate, setPlaybackRate, pause } = usePlayer()
-  const router = useRouter()
+  const {
+    episode,
+    // podcast,
+    playbackRate, setPlaybackRate, pause } = usePlayer()
+  // const router = useRouter()
   const [sleepIndex, setSleepIndex] = useState(0)
   const sleepTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const lottieRef = useRef<LottieRefCurrentProps>(null)
@@ -75,10 +78,10 @@ export function PlayerShelf() {
     }
   }, [episode])
 
-  const handleGoPodcast = useCallback(() => {
-    if (!podcast) return
-    router.push(`/podcast/${podcast.collectionId}`)
-  }, [podcast, router])
+  // const handleGoPodcast = useCallback(() => {
+  //   if (!podcast) return
+  //   router.push(`/podcast/${podcast.collectionId}`)
+  // }, [podcast, router])
 
   const iconCls = "h-5 w-5"
   const btnCls =
@@ -114,14 +117,14 @@ export function PlayerShelf() {
       </button>
 
       {/* Transcript — inactif */}
-      <button className={`${btnCls} ${inactiveCls}`} aria-label="Transcription" disabled>
+      {/* <button className={`${btnCls} ${inactiveCls}`} aria-label="Transcription" disabled>
         <FileText className={iconCls} />
-      </button>
+      </button> */}
 
       {/* Download — inactif */}
-      <button className={`${btnCls} ${inactiveCls}`} aria-label="Télécharger" disabled>
+      {/* <button className={`${btnCls} ${inactiveCls}`} aria-label="Télécharger" disabled>
         <Download className={iconCls} />
-      </button>
+      </button> */}
 
       {/* Share */}
       <button onClick={handleShare} className={btnCls} aria-label="Partager">
@@ -129,34 +132,34 @@ export function PlayerShelf() {
       </button>
 
       {/* Go to Podcast */}
-      <button onClick={handleGoPodcast} className={btnCls} aria-label="Aller au podcast">
+      {/* <button onClick={handleGoPodcast} className={btnCls} aria-label="Aller au podcast">
         <ExternalLink className={iconCls} />
-      </button>
+      </button> */}
 
-      {/* Cast — inactif */}
-      <button className={`${btnCls} ${inactiveCls}`} aria-label="Chromecast" disabled>
-        <Cast className={iconCls} />
-      </button>
+        {/* Cast — inactif
+        <button className={`${btnCls} ${inactiveCls}`} aria-label="Chromecast" disabled>
+          <Cast className={iconCls} />
+        </button> */}
 
       {/* Mark as played — inactif */}
-      <button className={`${btnCls} ${inactiveCls}`} aria-label="Marquer comme lu" disabled>
+      {/* <button className={`${btnCls} ${inactiveCls}`} aria-label="Marquer comme lu" disabled>
         <CheckCircle className={iconCls} />
-      </button>
+      </button> */}
 
       {/* Bookmark — inactif */}
-      <button className={`${btnCls} ${inactiveCls}`} aria-label="Signet" disabled>
+      {/* <button className={`${btnCls} ${inactiveCls}`} aria-label="Signet" disabled>
         <Bookmark className={iconCls} />
-      </button>
+      </button> */}
 
       {/* Archive — inactif */}
-      <button className={`${btnCls} ${inactiveCls}`} aria-label="Archiver" disabled>
+      {/* <button className={`${btnCls} ${inactiveCls}`} aria-label="Archiver" disabled>
         <Archive className={iconCls} />
-      </button>
+      </button> */}
 
       {/* Playlist — inactif */}
-      <button className={`${btnCls} ${inactiveCls}`} aria-label="Ajouter à la liste" disabled>
+      {/* <button className={`${btnCls} ${inactiveCls}`} aria-label="Ajouter à la liste" disabled>
         <ListPlus className={iconCls} />
-      </button>
+      </button> */}
 
       {/* More — inactif */}
       <button className={`${btnCls} ${inactiveCls}`} aria-label="Plus" disabled>

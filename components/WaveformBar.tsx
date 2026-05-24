@@ -110,10 +110,10 @@ export function WaveformBar({
           return (
             <div
               key={i}
-              className="flex-1 min-w-0 rounded-xs"
+              className="flex-1 min-w-0 rounded-sm"
               style={{
                 height: `${Math.round(height * 100)}%`,
-                backgroundColor: active ? color : "rgba(255,255,255,0.35)",
+                backgroundColor: active ? color : "rgba(255,255,255,0.7)",
               }}
             />
           )

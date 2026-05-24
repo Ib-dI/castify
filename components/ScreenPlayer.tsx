@@ -91,7 +91,7 @@ export function ScreenPlayer() {
 
   return (
     <motion.div
-      className="fixed inset-0 z-50 flex flex-col overflow-hidden"
+      className="fixed inset-0 z-50 flex flex-col *:max-w-225 *:mx-auto justify-center overflow-hidden"
       style={{ backgroundColor: bgColor }}
       initial={{ y: "100%" }}
       animate={controls}
@@ -103,19 +103,21 @@ export function ScreenPlayer() {
       onDragEnd={handleDragEnd}
     >
       {/* Header */}
-      <div className="relative flex items-center justify-center px-4 pt-4 pb-2 shrink-0">
-        <button
-          onClick={closeScreen}
-          className="absolute left-2 flex h-10 w-10 items-center justify-center rounded-full text-white/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
-          aria-label="Fermer le lecteur"
-        >
-          <ChevronDown className="h-6 w-6" />
-        </button>
-        <p className="text-xs uppercase tracking-widest text-white/50">En cours</p>
+      <div className="w-full relative flex items-center justify-center px-4 py-1 shrink-0">
+        
+          <button
+            onClick={closeScreen}
+            className="absolute left-2 -top-1 flex h-10 w-10 items-center justify-center rounded-full text-white/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+            aria-label="Fermer le lecteur"
+          >
+            <ChevronDown className="h-6 w-6" />
+          </button>
+          <p className="text-xs uppercase tracking-widest text-white/50">En cours</p>
+        
       </div>
 
       {/* Artwork */}
-      <div className="flex flex-1 min-h-0 items-center justify-center px-8 py-2">
+      <div className="shrink-0 flex justify-center px-8 py-1">
         {artwork && (
           <motion.div
             layoutId="player-artwork"
@@ -134,15 +136,15 @@ export function ScreenPlayer() {
       </div>
 
       {/* Titre + podcast */}
-      <div className="shrink-0 px-6 pt-2">
-        <h2 className="line-clamp-2 text-lg font-bold leading-tight text-white">
+      <div className="shrink-0 px-6">
+        <h2 className="line-clamp-2 text-xl font-bold leading-tight text-white">
           {episode.trackName}
         </h2>
-        <p className="mt-1 text-sm text-white/60">{podcast?.collectionName}</p>
+        <p className="mt-1 text-sm font-medium text-white/50">{podcast?.collectionName}</p>
       </div>
 
       {/* Waveform progress bar */}
-      <div className="shrink-0 px-6 pt-1">
+      <div className="shrink-0 px-6 w-full">
         <WaveformBar
           trackId={episode.trackId}
           position={position}
@@ -153,15 +155,15 @@ export function ScreenPlayer() {
       </div>
 
       {/* Contrôles */}
-      <div className="shrink-0 flex items-center justify-center gap-6 px-6 py-2">
+      <div className="shrink-0 flex items-center justify-center gap-6 px-6 ">
         <SkipButton seconds={15} direction="back" onClick={handleSkipBack} size={52} />
         <PlayPauseButton isPlaying={isPlaying} onClick={handlePlayPause} size={80} />
         <SkipButton seconds={30} direction="forward" onClick={handleSkipForward} size={52} />
       </div>
 
-      {/* Shelf avec indicateur de défilement */}
-      <div className="shrink-0 relative">
-        <div className="overflow-x-auto px-4 pb-8 pt-2">
+      {/* Shelf — prend l'espace restant */}
+      <div className="flex-1 min-h-0 w-full relative">
+        <div className="px-4 pb-8 pt-2 h-full">
           <div className="min-w-max">
             <PlayerShelf />
           </div>

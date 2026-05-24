@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation"
 import { fetchPodcastWithEpisodes } from "@/lib/getPodcast"
-import { SearchBar } from "@/components/SearchBar"
 import { PodcastPageClient } from "@/components/PodcastPageClient"
 
 interface Props {
@@ -23,10 +22,5 @@ export default async function PodcastPage({ params }: Props) {
   const { podcast, episodes } = data
   const items = episodes.map((ep) => ({ episode: ep, podcast }))
 
-  return (
-    <div className="flex flex-col gap-6">
-      <SearchBar />
-      <PodcastPageClient podcast={podcast} items={items} />
-    </div>
-  )
+  return <PodcastPageClient podcast={podcast} items={items} />
 }

@@ -152,7 +152,7 @@ export function WaveformBar({
         />
       </div>
 
-      <div className="flex justify-between tabular-nums text-xs text-white/60 -mt-1">
+      <div className="flex justify-between tabular-nums text-sm text-white/60 -mt-1">
         <span>{formatTime(position)}</span>
         <span>-{formatTime(remaining)}</span>
       </div>

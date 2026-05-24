@@ -32,9 +32,9 @@ type RssEntry = {
   category?: { attributes: { label: string } }
 }
 
-export async function fetchTrending(limit: number = 20): Promise<Podcast[]> {
+export async function fetchTrending(limit: number = 20, country: string = "FR"): Promise<Podcast[]> {
   const res = await fetch(
-    `https://itunes.apple.com/fr/rss/toppodcasts/limit=${limit}/json`,
+    `https://itunes.apple.com/${country.toLowerCase()}/rss/toppodcasts/limit=${limit}/json`,
     { next: { revalidate: 3600 } }
   )
   if (!res.ok) throw new Error('fetchTrending failed')

@@ -1,14 +1,14 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
-import { motion } from "framer-motion"
+import { fac } from "@/lib/colorExtractor"
+import { upgradeArtwork } from "@/lib/utils"
+import { motion, type PanInfo } from "framer-motion"
 import { ListVideo } from "lucide-react"
-import { FastAverageColor } from "fast-average-color"
+import { startTransition, useCallback, useEffect, useRef, useState } from "react"
 import { usePlayer } from "./PlayerProvider"
 import { PlayPauseButton } from "./PlayPauseButton"
 import { SkipButton } from "./SkipButton"
 
-const fac = new FastAverageColor()
 const GRADIENT_ALPHA = 0.7
 
 export function MiniPlayer() {
@@ -44,7 +44,7 @@ export function MiniPlayer() {
   }, [])
 
   useEffect(() => {
-    setGradientColor(null)
+    startTransition(() => setGradientColor(null))
     const img = imgRef.current
     if (img?.complete && img.naturalWidth > 0) extractColor(img)
   }, [episode?.trackId, extractColor])
@@ -65,10 +65,22 @@ export function MiniPlayer() {
     if (audioRef.current) audioRef.current.currentTime += 30
   }, [audioRef])
 
+  const handleSwipeUp = useCallback(
+    (_: PointerEvent, info: PanInfo) => {
+      if (info.offset.y < -50 || info.velocity.y < -400) {
+        openScreen()
+      }
+    },
+    [openScreen]
+  )
+
   if (!episode) return null
 
   const artwork =
-    episode.artworkUrl160 ?? episode.artworkUrl100 ?? podcast?.artworkUrl100
+    podcast?.artworkUrl600 ??
+    upgradeArtwork(episode.artworkUrl160) ??
+    upgradeArtwork(episode.artworkUrl100) ??
+    podcast?.artworkUrl100
 
   const progress = duration > 0 ? position / duration : 0
 
@@ -79,6 +91,12 @@ export function MiniPlayer() {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 20 }}
       transition={{ type: "spring", damping: 25, stiffness: 300 }}
+      drag="y"
+      dragConstraints={{ top: 0, bottom: 0 }}
+      dragElastic={{ top: 0.4, bottom: 0 }}
+      dragMomentum={false}
+      dragTransition={{ bounceStiffness: 400, bounceDamping: 30 }}
+      onDragEnd={handleSwipeUp}
     >
       <div
         className="relative overflow-hidden rounded-xl bg-card shadow-xl border border-border/40"
@@ -92,7 +110,7 @@ export function MiniPlayer() {
           {/* Tap zone → screen player */}
           <button
             onClick={openScreen}
-            className="absolute inset-0"
+            className="absolute inset-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             style={{ right: 64 }}
             aria-label="Ouvrir le lecteur"
           />
@@ -119,14 +137,14 @@ export function MiniPlayer() {
 
           {/* Contrôles */}
           <div className="relative z-10 flex flex-1 items-center justify-center gap-1">
-            <SkipButton seconds={15} direction="back" onClick={handleSkipBack} size={32} />
+            <SkipButton seconds={15} direction="back" onClick={handleSkipBack} size={44} />
             <PlayPauseButton
               isPlaying={isPlaying}
               onClick={handlePlayPause}
-              size={40}
+              size={56}
               variant="mini"
             />
-            <SkipButton seconds={30} direction="forward" onClick={handleSkipForward} size={32} />
+            <SkipButton seconds={30} direction="forward" onClick={handleSkipForward} size={44} />
           </div>
 
           {/* Up Next — bouton inactif */}

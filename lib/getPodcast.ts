@@ -41,13 +41,19 @@ export async function fetchTrending(limit: number = 20): Promise<Podcast[]> {
 
   const data = (await res.json()) as { feed: { entry: RssEntry[] } }
 
-  return data.feed.entry.map((e) => ({
-    collectionId: Number(e.id.attributes['im:id']),
-    collectionName: e['im:name'].label,
-    artistName: e['im:artist'].label,
-    artworkUrl100: e['im:image'].at(-1)?.label ?? e['im:image'][0].label,
-    primaryGenreName: e.category?.attributes.label,
-  }))
+  return data.feed.entry.map((e) => {
+    const raw = e['im:image'].at(-1)?.label ?? e['im:image'][0].label
+    // L'URL RSS encode la taille (ex: …170x170bb.jpg) — on l'élève à 600 px.
+    const artworkUrl600 = raw.replace(/\d+x\d+bb/, '600x600bb')
+    return {
+      collectionId: Number(e.id.attributes['im:id']),
+      collectionName: e['im:name'].label,
+      artistName: e['im:artist'].label,
+      artworkUrl100: raw,
+      artworkUrl600,
+      primaryGenreName: e.category?.attributes.label,
+    }
+  })
 }
 
 export async function searchPodcasts(term: string, country: string): Promise<Podcast[]> {

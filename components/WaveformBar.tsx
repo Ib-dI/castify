@@ -72,15 +72,37 @@ export function WaveformBar({
     [isDragging, getRatio, duration, onSeek]
   )
 
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (duration <= 0) return
+      if (e.key === "Home") { e.preventDefault(); onSeek(0); return }
+      if (e.key === "End") { e.preventDefault(); onSeek(duration); return }
+      let delta = 0
+      if (e.key === "ArrowLeft" || e.key === "ArrowDown") delta = -5
+      else if (e.key === "ArrowRight" || e.key === "ArrowUp") delta = 5
+      else return
+      e.preventDefault()
+      onSeek(Math.max(0, Math.min(duration, position + delta)))
+    },
+    [duration, position, onSeek]
+  )
+
   return (
     <div className="w-full select-none">
       <div
         ref={containerRef}
-        className="relative flex items-end gap-px h-16 cursor-pointer py-3 touch-none"
+        role="slider"
+        tabIndex={0}
+        aria-label="Progression de l'épisode"
+        aria-valuemin={0}
+        aria-valuemax={Math.round(duration)}
+        aria-valuenow={Math.round(position)}
+        className="relative flex items-end gap-px h-16 cursor-pointer py-3 touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
+        onKeyDown={handleKeyDown}
       >
         {bars.map((height, i) => {
           const barRatio = (i + 0.5) / BARS
@@ -88,10 +110,10 @@ export function WaveformBar({
           return (
             <div
               key={i}
-              className="flex-1 min-w-0 rounded-[1px]"
+              className="flex-1 min-w-0 rounded-xs"
               style={{
                 height: `${Math.round(height * 100)}%`,
-                backgroundColor: active ? color : "rgba(255,255,255,0.25)",
+                backgroundColor: active ? color : "rgba(255,255,255,0.35)",
               }}
             />
           )

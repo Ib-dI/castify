@@ -1,8 +1,8 @@
 "use client"
 
 import { usePlayer } from "./PlayerProvider"
+import { PlayPauseButton } from "./PlayPauseButton"
 import { formatDuration } from "@/lib/utils"
-import { Play, Pause } from "lucide-react"
 import type { Episode, Podcast } from "@/lib/getPodcast"
 
 interface EpisodeRowProps {
@@ -49,21 +49,12 @@ export function EpisodeRow({ episode, podcast }: EpisodeRowProps) {
       </div>
 
       {/* Bouton play */}
-      <button
+      <PlayPauseButton
+        isPlaying={isCurrentlyPlaying}
         onClick={handleClick}
-        aria-label={isCurrentlyPlaying ? "Pause" : "Lire"}
-        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors ${
-          isActive
-            ? "bg-primary text-primary-foreground"
-            : "bg-muted hover:bg-muted/80"
-        }`}
-      >
-        {isCurrentlyPlaying ? (
-          <Pause className="h-4 w-4" />
-        ) : (
-          <Play className="h-4 w-4 ml-0.5" />
-        )}
-      </button>
+        size={44}
+        variant="mini"
+      />
     </div>
   )
 }

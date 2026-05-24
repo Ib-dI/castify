@@ -53,7 +53,7 @@ export function PlayPauseButton({
       onClick={onClick}
       disabled={disabled}
       aria-label={isPlaying ? "Pause" : "Lecture"}
-      className="flex items-center justify-center rounded-full transition-transform active:scale-95 disabled:opacity-40"
+      className={`flex items-center justify-center rounded-full transition-transform active:scale-95 disabled:opacity-40 ${variant === "mini" ? "bg-gray-600/30" : "bg-white"}`}
       style={{ width: size, height: size }}
     >
       <Lottie

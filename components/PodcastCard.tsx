@@ -13,7 +13,7 @@ export function PodcastCard({ podcast, priority = false }: PodcastCardProps) {
   return (
     <Link
       href={`/podcast/${podcast.collectionId}`}
-      className="group flex flex-col gap-2 rounded-xl p-2 transition-colors hover:bg-muted"
+      className="group flex flex-col gap-2 rounded-xl p-2 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="relative aspect-square w-full overflow-hidden rounded-lg shadow-sm group-hover:shadow-md transition-shadow">
         <Image

@@ -1,16 +1,15 @@
 "use client"
 
-import { useCallback, useRef, useState } from "react"
-import { motion } from "framer-motion"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { motion, useAnimation, type PanInfo } from "framer-motion"
 import { ChevronDown } from "lucide-react"
-import { FastAverageColor } from "fast-average-color"
+import { fac } from "@/lib/colorExtractor"
+import { upgradeArtwork } from "@/lib/utils"
 import { usePlayer } from "./PlayerProvider"
 import { PlayPauseButton } from "./PlayPauseButton"
 import { SkipButton } from "./SkipButton"
 import { WaveformBar } from "./WaveformBar"
 import { PlayerShelf } from "./PlayerShelf"
-
-const fac = new FastAverageColor()
 
 export function ScreenPlayer() {
   const {
@@ -27,6 +26,23 @@ export function ScreenPlayer() {
 
   const [rgb, setRgb] = useState<[number, number, number] | null>(null)
   const mountedRef = useRef(true)
+  const controls = useAnimation()
+
+  useEffect(() => {
+    void controls.start({ y: 0, transition: { type: "spring", damping: 32, stiffness: 300 } })
+  }, [controls])
+
+  const handleDragEnd = useCallback(
+    async (_: PointerEvent, info: PanInfo) => {
+      if (info.offset.y > 80 || info.velocity.y > 400) {
+        await controls.start({ y: "100%", transition: { type: "spring", damping: 30, stiffness: 300 } })
+        closeScreen()
+      } else {
+        void controls.start({ y: 0, transition: { type: "spring", damping: 25, stiffness: 400 } })
+      }
+    },
+    [controls, closeScreen]
+  )
 
   const handleArtworkLoad = useCallback(
     (e: React.SyntheticEvent<HTMLImageElement>) => {
@@ -60,13 +76,16 @@ export function ScreenPlayer() {
   if (!episode) return null
 
   const artwork =
-    episode.artworkUrl160 ?? episode.artworkUrl100 ?? podcast?.artworkUrl100
+    podcast?.artworkUrl600 ??
+    upgradeArtwork(episode.artworkUrl160) ??
+    upgradeArtwork(episode.artworkUrl100) ??
+    podcast?.artworkUrl100
 
-  // Fond noir + 20% de la couleur dominante (Pocket Casts Android style)
+  // Fond sombre + 20% de la couleur dominante (Pocket Casts Android style)
   const [r, g, b] = rgb ?? [0, 0, 0]
   const bgColor = rgb
     ? `rgb(${Math.round(r * 0.2)}, ${Math.round(g * 0.2)}, ${Math.round(b * 0.2)})`
-    : "#000"
+    : "oklch(0.08 0.005 240)"
 
   const waveColor = rgb ? `rgb(${r}, ${g}, ${b})` : "white"
 
@@ -75,21 +94,19 @@ export function ScreenPlayer() {
       className="fixed inset-0 z-50 flex flex-col overflow-hidden"
       style={{ backgroundColor: bgColor }}
       initial={{ y: "100%" }}
-      animate={{ y: 0 }}
-      exit={{ y: "100%" }}
-      transition={{ type: "spring", damping: 32, stiffness: 300 }}
+      animate={controls}
+      exit={{ y: "100%", transition: { duration: 0 } }}
       drag="y"
-      dragConstraints={{ top: 0, bottom: 0 }}
-      dragElastic={{ top: 0, bottom: 0.15 }}
-      onDragEnd={(_, info) => {
-        if (info.offset.y > 150) closeScreen()
-      }}
+      dragConstraints={{ top: 0 }}
+      dragElastic={{ top: 0.05 }}
+      dragMomentum={false}
+      onDragEnd={handleDragEnd}
     >
       {/* Header */}
       <div className="relative flex items-center justify-center px-4 pt-4 pb-2 shrink-0">
         <button
           onClick={closeScreen}
-          className="absolute left-4 flex h-10 w-10 items-center justify-center rounded-full text-white/60 hover:text-white"
+          className="absolute left-2 flex h-10 w-10 items-center justify-center rounded-full text-white/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
           aria-label="Fermer le lecteur"
         >
           <ChevronDown className="h-6 w-6" />
@@ -125,7 +142,7 @@ export function ScreenPlayer() {
       </div>
 
       {/* Waveform progress bar */}
-      <div className="shrink-0 px-6 pt-3">
+      <div className="shrink-0 px-6 pt-1">
         <WaveformBar
           trackId={episode.trackId}
           position={position}
@@ -142,11 +159,18 @@ export function ScreenPlayer() {
         <SkipButton seconds={30} direction="forward" onClick={handleSkipForward} size={52} />
       </div>
 
-      {/* Shelf */}
-      <div className="shrink-0 overflow-x-auto px-4 pb-8 pt-2">
-        <div className="min-w-max">
-          <PlayerShelf />
+      {/* Shelf avec indicateur de défilement */}
+      <div className="shrink-0 relative">
+        <div className="overflow-x-auto px-4 pb-8 pt-2">
+          <div className="min-w-max">
+            <PlayerShelf />
+          </div>
         </div>
+        {/* Fade right — hint de scroll */}
+        <div
+          className="pointer-events-none absolute inset-y-0 right-0 w-10"
+          style={{ background: `linear-gradient(to right, transparent, ${bgColor})` }}
+        />
       </div>
     </motion.div>
   )

@@ -2,14 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import Image from "next/image"
-import { FastAverageColor } from "fast-average-color"
+import { fac } from "@/lib/colorExtractor"
+import { upgradeArtwork } from "@/lib/utils"
 import type { Podcast } from "@/lib/getPodcast"
 
 interface PodcastHeaderProps {
   podcast: Podcast
 }
-
-const fac = new FastAverageColor()
 
 export function PodcastHeader({ podcast }: PodcastHeaderProps) {
   const [isDark, setIsDark] = useState<boolean | null>(null)
@@ -58,8 +57,8 @@ export function PodcastHeader({ podcast }: PodcastHeaderProps) {
     [extractColor]
   )
 
-  const blurSrc = podcast.artworkUrl100
-  const artworkSrc = podcast.artworkUrl600 ?? podcast.artworkUrl100
+  const blurSrc = podcast.artworkUrl600 ?? upgradeArtwork(podcast.artworkUrl100) ?? podcast.artworkUrl100
+  const artworkSrc = podcast.artworkUrl600 ?? upgradeArtwork(podcast.artworkUrl100) ?? podcast.artworkUrl100
 
   // Stronger overlay on light artwork (isDark=false) to keep white text readable
   const overlayOpacity = isDark === false ? "bg-black/45" : "bg-black/20"

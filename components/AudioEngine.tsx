@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect } from "react"
+import { useCallback, useEffect, useRef } from "react"
 import { usePlayer } from "./PlayerProvider"
 import { usePlaybackPersistence } from "@/hooks/usePlaybackPersistence"
 
@@ -23,7 +23,11 @@ export function AudioEngine() {
     }
   }, [playbackRate, audioRef])
 
+  const lastUpdateRef = useRef(0)
   const handleTimeUpdate = useCallback(() => {
+    const now = performance.now()
+    if (now - lastUpdateRef.current < 250) return
+    lastUpdateRef.current = now
     if (audioRef.current) setPosition(audioRef.current.currentTime)
   }, [audioRef, setPosition])
 

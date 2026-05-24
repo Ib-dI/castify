@@ -9,12 +9,10 @@ interface PodcastHeaderProps {
   podcast: Podcast
 }
 
-// Module-level singleton — avoids null-guard race with onLoad
 const fac = new FastAverageColor()
-const GRADIENT_ALPHA = 0.45
 
 export function PodcastHeader({ podcast }: PodcastHeaderProps) {
-  const [gradientColor, setGradientColor] = useState<string | null>(null)
+  const [isDark, setIsDark] = useState<boolean | null>(null)
   const mountedRef = useRef(true)
   const wrapperRef = useRef<HTMLDivElement>(null)
 
@@ -28,8 +26,7 @@ export function PodcastHeader({ podcast }: PodcastHeaderProps) {
       .getColorAsync(img)
       .then((color) => {
         if (!mountedRef.current) return
-        const [r, g, b] = color.value
-        setGradientColor(`rgba(${r}, ${g}, ${b}, ${GRADIENT_ALPHA})`)
+        setIsDark(color.isDark)
       })
       .catch((err) => {
         if (process.env.NODE_ENV === "development") {
@@ -38,16 +35,18 @@ export function PodcastHeader({ podcast }: PodcastHeaderProps) {
       })
   }, [])
 
-  // Reset on podcast change and handle images already in cache
+  // Reset on podcast change; handle images already in cache
   useEffect(() => {
-    setGradientColor(null)
-    const img = wrapperRef.current?.querySelector("img")
+    setIsDark(null)
+    const img = wrapperRef.current?.querySelector(
+      "img[aria-hidden]"
+    ) as HTMLImageElement | null
     if (img?.complete && img.naturalWidth > 0) {
       extractColor(img)
     }
   }, [podcast.collectionId, extractColor])
 
-  const handleLoad = useCallback(
+  const handleBlurLoad = useCallback(
     (e: React.SyntheticEvent<HTMLImageElement>) => {
       extractColor(e.currentTarget)
     },
@@ -56,37 +55,51 @@ export function PodcastHeader({ podcast }: PodcastHeaderProps) {
 
   const artworkSrc = podcast.artworkUrl600 ?? podcast.artworkUrl100
 
+  // Stronger overlay on light artwork (isDark=false) to keep white text readable
+  const overlayOpacity = isDark === false ? "bg-black/45" : "bg-black/20"
+
   return (
-    <div
-      className="flex items-start gap-4 rounded-xl p-4"
-      style={
-        gradientColor
-          ? { backgroundImage: `linear-gradient(to bottom, ${gradientColor}, transparent)` }
-          : undefined
-      }
-    >
-      <div
-        ref={wrapperRef}
-        className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl shadow"
-      >
-        <Image
-          src={artworkSrc}
-          alt={podcast.collectionName}
-          fill
-          sizes="96px"
-          className="object-cover"
-          crossOrigin="anonymous"
-          onLoad={handleLoad}
-        />
-      </div>
-      <div className="min-w-0">
-        <h1 className="text-xl font-bold leading-tight">{podcast.collectionName}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{podcast.artistName}</p>
-        {podcast.primaryGenreName && (
-          <span className="mt-2 inline-block rounded-full bg-muted px-2.5 py-0.5 text-xs">
-            {podcast.primaryGenreName}
-          </span>
-        )}
+    <div ref={wrapperRef} className="relative overflow-hidden rounded-xl">
+      {/* Blurred background — native img to avoid next/image wrapper constraints */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={artworkSrc}
+        alt=""
+        aria-hidden="true"
+        crossOrigin="anonymous"
+        onLoad={handleBlurLoad}
+        className="absolute inset-0 h-full w-full scale-125 object-cover blur-[40px]"
+      />
+
+      {/* Contrast overlay */}
+      <div className={`absolute inset-0 ${overlayOpacity}`} />
+
+      {/* Fade bottom edge into page background */}
+      <div className="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-b from-transparent to-background" />
+
+      {/* Content */}
+      <div className="relative flex items-start gap-4 p-4 text-white">
+        <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl shadow-lg">
+          <Image
+            src={artworkSrc}
+            alt={podcast.collectionName}
+            fill
+            sizes="96px"
+            className="object-cover"
+            crossOrigin="anonymous"
+          />
+        </div>
+        <div className="min-w-0">
+          <h1 className="text-xl font-bold leading-tight">
+            {podcast.collectionName}
+          </h1>
+          <p className="mt-1 text-sm text-white/70">{podcast.artistName}</p>
+          {podcast.primaryGenreName && (
+            <span className="mt-2 inline-block rounded-full bg-white/20 px-2.5 py-0.5 text-xs text-white">
+              {podcast.primaryGenreName}
+            </span>
+          )}
+        </div>
       </div>
     </div>
   )

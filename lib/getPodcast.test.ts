@@ -1,5 +1,5 @@
 import { vi, beforeEach, afterEach } from 'vitest'
-import { fetchTrending } from './getPodcast'
+import { fetchTrending, searchPodcasts, searchEpisodes, episodeToPodcast, Episode } from './getPodcast'
 
 const mockRssResponse = {
   feed: {
@@ -70,5 +70,82 @@ describe('fetchTrending', () => {
 
     const result = await fetchTrending(1)
     expect(result[0].artworkUrl100).toBe('https://example.com/60.jpg')
+  })
+})
+
+describe('searchPodcasts', () => {
+  beforeEach(() => { vi.stubGlobal('fetch', vi.fn()) })
+  afterEach(() => { vi.unstubAllGlobals() })
+
+  it('appelle iTunes Search avec media=podcast', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ results: [] }),
+    } as Response)
+
+    await searchPodcasts('javascript', 'FR')
+
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('media=podcast'),
+      expect.any(Object)
+    )
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('term=javascript'),
+      expect.any(Object)
+    )
+  })
+})
+
+describe('searchEpisodes', () => {
+  beforeEach(() => { vi.stubGlobal('fetch', vi.fn()) })
+  afterEach(() => { vi.unstubAllGlobals() })
+
+  it('appelle iTunes Search avec entity=podcastEpisode', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ results: [] }),
+    } as Response)
+
+    await searchEpisodes('tech', 'US')
+
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('entity=podcastEpisode'),
+      expect.any(Object)
+    )
+  })
+})
+
+describe('episodeToPodcast', () => {
+  it('construit un Podcast depuis les champs collection* d\'un épisode', () => {
+    const episode: Episode = {
+      trackId: 1,
+      trackName: 'Ep 1',
+      episodeUrl: 'https://example.com/ep.mp3',
+      releaseDate: '2024-01-01T00:00:00Z',
+      collectionId: 42,
+      collectionName: 'Tech Talk',
+      artistName: 'Jane Doe',
+      artworkUrl100: 'https://example.com/art.jpg',
+    }
+
+    const podcast = episodeToPodcast(episode)
+
+    expect(podcast).toEqual({
+      collectionId: 42,
+      collectionName: 'Tech Talk',
+      artistName: 'Jane Doe',
+      artworkUrl100: 'https://example.com/art.jpg',
+    })
+  })
+
+  it('lance une erreur si les champs collection sont absents', () => {
+    const episode: Episode = {
+      trackId: 1,
+      trackName: 'Ep 1',
+      episodeUrl: 'https://example.com/ep.mp3',
+      releaseDate: '2024-01-01T00:00:00Z',
+    }
+
+    expect(() => episodeToPodcast(episode)).toThrow()
   })
 })

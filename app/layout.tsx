@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 import "./globals.css"
 import { PlayerProvider } from "@/components/PlayerProvider"
-import { AudioPlayer } from "@/components/AudioPlayer"
+import { PlayerArea } from "@/components/PlayerArea"
 import Header from "@/components/Header"
 
 const geistSans = Geist({
@@ -35,7 +35,7 @@ export default function RootLayout({
           <main className="flex-1 p-4 pb-24">
             {children}
           </main>
-          <AudioPlayer />
+          <PlayerArea />
         </PlayerProvider>
       </body>
     </html>

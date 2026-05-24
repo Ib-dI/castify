@@ -5,22 +5,30 @@ import Image from "next/image"
 import { FastAverageColor } from "fast-average-color"
 import { usePlayer } from "./PlayerProvider"
 
-const fac = new FastAverageColor()
 const GRADIENT_ALPHA = 0.45
 
 export function AudioPlayer() {
   const { episode, podcast, audioRef, setIsPlaying } = usePlayer()
   const [gradientColor, setGradientColor] = useState<string | null>(null)
   const mountedRef = useRef(true)
+  const facRef = useRef<FastAverageColor | null>(null)
 
-  useEffect(() => () => { mountedRef.current = false }, [])
+  useEffect(() => {
+    facRef.current = new FastAverageColor()
+    return () => {
+      facRef.current?.destroy()
+      facRef.current = null
+      mountedRef.current = false
+    }
+  }, [])
 
   useEffect(() => {
     setGradientColor(null)
   }, [episode?.trackId])
 
   const handleArtworkLoad = useCallback((e: React.SyntheticEvent<HTMLImageElement>) => {
-    fac
+    if (!facRef.current) return
+    facRef.current
       .getColorAsync(e.currentTarget)
       .then((color) => {
         if (!mountedRef.current) return

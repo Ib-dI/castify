@@ -4,9 +4,10 @@ import type { Podcast } from "@/lib/getPodcast"
 
 interface PodcastCardProps {
   podcast: Podcast
+  priority?: boolean
 }
 
-export function PodcastCard({ podcast }: PodcastCardProps) {
+export function PodcastCard({ podcast, priority = false }: PodcastCardProps) {
   const artwork = podcast.artworkUrl600 ?? podcast.artworkUrl100
 
   return (
@@ -21,6 +22,7 @@ export function PodcastCard({ podcast }: PodcastCardProps) {
           fill
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
           className="object-cover"
+          priority={priority}
         />
       </div>
       <div className="px-1">

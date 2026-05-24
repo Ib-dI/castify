@@ -43,7 +43,7 @@ export function AudioPlayer() {
 
   return (
     <div
-      className="fixed bottom-0 left-0 right-0 z-50 border-t bg-card shadow-xl transition-[background-image] duration-700"
+      className="fixed bottom-0 left-0 right-0 z-50 border-t bg-card shadow-xl"
       style={
         gradientColor
           ? { backgroundImage: `linear-gradient(to right, ${gradientColor}, transparent)` }

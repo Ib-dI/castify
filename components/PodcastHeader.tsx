@@ -39,7 +39,7 @@ export function PodcastHeader({ podcast }: PodcastHeaderProps) {
 
   return (
     <div
-      className="flex items-start gap-4 rounded-xl p-4 transition-[background-image] duration-700"
+      className="flex items-start gap-4 rounded-xl p-4"
       style={
         gradientColor
           ? { backgroundImage: `linear-gradient(to bottom, ${gradientColor}, transparent)` }

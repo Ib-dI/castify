@@ -1,36 +1,45 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import { FastAverageColor } from "fast-average-color"
 import type { Podcast } from "@/lib/getPodcast"
 
-interface Props {
+interface PodcastHeaderProps {
   podcast: Podcast
 }
 
 const fac = new FastAverageColor()
+const GRADIENT_ALPHA = 0.45
 
-export function PodcastHeader({ podcast }: Props) {
+export function PodcastHeader({ podcast }: PodcastHeaderProps) {
   const [gradientColor, setGradientColor] = useState<string | null>(null)
+  const mountedRef = useRef(true)
+
+  useEffect(() => () => { mountedRef.current = false }, [])
 
   useEffect(() => {
     setGradientColor(null)
   }, [podcast.collectionId])
 
-  function handleLoad(e: React.SyntheticEvent<HTMLImageElement>) {
+  const handleLoad = useCallback((e: React.SyntheticEvent<HTMLImageElement>) => {
     fac
       .getColorAsync(e.currentTarget)
       .then((color) => {
+        if (!mountedRef.current) return
         const [r, g, b] = color.value
-        setGradientColor(`rgba(${r}, ${g}, ${b}, 0.45)`)
+        setGradientColor(`rgba(${r}, ${g}, ${b}, ${GRADIENT_ALPHA})`)
       })
-      .catch(() => {})
-  }
+      .catch((err) => {
+        if (process.env.NODE_ENV === 'development') {
+          console.warn('[PodcastHeader] color extraction failed', err)
+        }
+      })
+  }, [])
 
   return (
     <div
-      className="flex items-start gap-4 rounded-xl p-4 transition-all duration-700"
+      className="flex items-start gap-4 rounded-xl p-4 transition-[background-image] duration-700"
       style={
         gradientColor
           ? { backgroundImage: `linear-gradient(to bottom, ${gradientColor}, transparent)` }

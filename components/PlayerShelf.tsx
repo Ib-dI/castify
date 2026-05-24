@@ -117,7 +117,7 @@ export function PlayerShelf() {
       </button>
 
       {/* Sleep */}
-      <button onClick={handleSleep} className={`${btnCls} scale-125`} aria-label="Minuterie de sommeil">
+      <button onClick={handleSleep} className={`${btnCls}`} aria-label="Minuterie de sommeil">
         <div className="relative h-5 w-5">
           <Lottie
             lottieRef={lottieRef}

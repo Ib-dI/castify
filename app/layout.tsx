@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 import "./globals.css"
+import { ThemeProvider } from "@/components/ThemeProvider"
 import { PlayerProvider } from "@/components/PlayerProvider"
 import { PlayerArea } from "@/components/PlayerArea"
 import Header from "@/components/Header"
@@ -30,13 +31,15 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-screen bg-background font-sans text-sm">
-        <PlayerProvider>
-          <Header />
-          <main className="mx-auto max-w-225 px-4 pt-4 pb-24">
-            {children}
-          </main>
-          <PlayerArea />
-        </PlayerProvider>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+          <PlayerProvider>
+            <Header />
+            <main className="mx-auto max-w-225 px-4 pt-4 pb-24">
+              {children}
+            </main>
+            <PlayerArea />
+          </PlayerProvider>
+        </ThemeProvider>
       </body>
     </html>
   )

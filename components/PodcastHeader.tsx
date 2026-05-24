@@ -8,9 +8,10 @@ import type { Podcast } from "@/lib/getPodcast"
 
 interface PodcastHeaderProps {
   podcast: Podcast
+  onColorExtracted?: (rgb: [number, number, number]) => void
 }
 
-export function PodcastHeader({ podcast }: PodcastHeaderProps) {
+export function PodcastHeader({ podcast, onColorExtracted }: PodcastHeaderProps) {
   const [isDark, setIsDark] = useState<boolean | null>(null)
   const mountedRef = useRef(true)
   const blurImgRef = useRef<HTMLImageElement>(null)
@@ -26,13 +27,14 @@ export function PodcastHeader({ podcast }: PodcastHeaderProps) {
       .then((color) => {
         if (!mountedRef.current) return
         setIsDark(color.isDark)
+        onColorExtracted?.([color.value[0], color.value[1], color.value[2]])
       })
       .catch((err) => {
         if (process.env.NODE_ENV === "development") {
           console.warn("[PodcastHeader] color extraction failed", err)
         }
       })
-  }, [])
+  }, [onColorExtracted])
 
   // Reset on podcast change; handle images already in cache
   useEffect(() => {
@@ -79,9 +81,6 @@ export function PodcastHeader({ podcast }: PodcastHeaderProps) {
 
       {/* Contrast overlay */}
       <div className={`absolute inset-0 ${overlayOpacity}`} />
-
-      {/* Fade bottom edge into page background */}
-      <div className="absolute bottom-0 left-0 right-0 h-8 bg-linear-to-b from-transparent to-background" />
 
       {/* Content */}
       <div className="relative flex items-start gap-4 p-4 text-white">

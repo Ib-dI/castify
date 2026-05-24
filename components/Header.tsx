@@ -1,6 +1,6 @@
-// import Image from "next/image"
 import Link from "next/link"
 import { Button } from "./ui/button"
+import { ThemeToggle } from "./ThemeToggle"
 
 const Header = () => {
   return (
@@ -12,6 +12,7 @@ const Header = () => {
         <div className="flex items-center gap-2">
           <Button variant="outline">Connexion</Button>
           <Button variant="outline">Inscription</Button>
+          <ThemeToggle />
         </div>
       </div>
     </header>

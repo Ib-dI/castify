@@ -11,7 +11,7 @@ interface EpisodeRowProps {
 }
 
 export function EpisodeRow({ episode, podcast }: EpisodeRowProps) {
-  const { episode: current, isPlaying, play, pause } = usePlayer()
+  const { episode: current, isPlaying, play, pause, audioRef } = usePlayer()
 
   const isActive = current?.trackId === episode.trackId
   const isCurrentlyPlaying = isActive && isPlaying
@@ -19,7 +19,7 @@ export function EpisodeRow({ episode, podcast }: EpisodeRowProps) {
   function handleClick() {
     if (isActive) {
       if (isPlaying) pause()
-      else play(episode, podcast)
+      else audioRef.current?.play()
     } else {
       play(episode, podcast)
     }

@@ -13,12 +13,11 @@ interface EpisodeListProps {
 export function EpisodeList({ items }: EpisodeListProps) {
   return (
     <div className="divide-y divide-border">
-      {items.map(({ episode, podcast }, index) => (
+      {items.map(({ episode, podcast }) => (
         <EpisodeRow
           key={episode.trackId}
           episode={episode}
           podcast={podcast}
-          index={index}
         />
       ))}
     </div>

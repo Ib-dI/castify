@@ -8,10 +8,9 @@ import type { Episode, Podcast } from "@/lib/getPodcast"
 interface EpisodeRowProps {
   episode: Episode
   podcast: Podcast
-  index: number
 }
 
-export function EpisodeRow({ episode, podcast, index }: EpisodeRowProps) {
+export function EpisodeRow({ episode, podcast }: EpisodeRowProps) {
   const { episode: current, isPlaying, play, pause } = usePlayer()
 
   const isActive = current?.trackId === episode.trackId
@@ -27,29 +26,7 @@ export function EpisodeRow({ episode, podcast, index }: EpisodeRowProps) {
   }
 
   return (
-    <div className="group flex items-center gap-3 py-3">
-      {/* Numéro / bouton play */}
-      <div className="relative flex h-6 w-5 shrink-0 items-center justify-center">
-        <span
-          className={`text-xs group-hover:invisible ${
-            isActive ? "text-primary font-medium" : "text-muted-foreground"
-          }`}
-        >
-          {index + 1}
-        </span>
-        <button
-          onClick={handleClick}
-          aria-label={isCurrentlyPlaying ? "Pause" : "Lire"}
-          className="invisible absolute flex h-6 w-6 items-center justify-center rounded-full hover:scale-110 transition-transform group-hover:visible"
-        >
-          {isCurrentlyPlaying ? (
-            <Pause className="h-3.5 w-3.5" />
-          ) : (
-            <Play className="h-3.5 w-3.5 ml-0.5" />
-          )}
-        </button>
-      </div>
-
+    <div className="flex items-center gap-3 py-3">
       {/* Titre + métadonnées */}
       <div className="flex-1 min-w-0">
         <p
@@ -71,11 +48,11 @@ export function EpisodeRow({ episode, podcast, index }: EpisodeRowProps) {
         </p>
       </div>
 
-      {/* Bouton play visible sur mobile (toujours visible) */}
+      {/* Bouton play */}
       <button
         onClick={handleClick}
         aria-label={isCurrentlyPlaying ? "Pause" : "Lire"}
-        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors sm:hidden ${
+        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors ${
           isActive
             ? "bg-primary text-primary-foreground"
             : "bg-muted hover:bg-muted/80"

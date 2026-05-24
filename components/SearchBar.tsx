@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, Suspense } from "react"
+import { useState, Suspense } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
@@ -17,13 +17,19 @@ import { Search } from "lucide-react"
 function SearchBarInner() {
   const searchParams = useSearchParams()
   const router = useRouter()
-  const [term, setTerm] = useState("")
-  const [country, setCountry] = useState("FR")
 
-  useEffect(() => {
-    setTerm(searchParams.get("q") ?? "")
-    setCountry(searchParams.get("country") ?? "FR")
-  }, [searchParams])
+  const qParam = searchParams.get("q") ?? ""
+  const countryParam = searchParams.get("country") ?? "FR"
+
+  const [term, setTerm] = useState(qParam)
+  const [country, setCountry] = useState(countryParam)
+  const [prevSearchParams, setPrevSearchParams] = useState(searchParams)
+
+  if (searchParams !== prevSearchParams) {
+    setPrevSearchParams(searchParams)
+    setTerm(qParam)
+    setCountry(countryParam)
+  }
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()

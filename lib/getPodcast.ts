@@ -102,7 +102,7 @@ export async function fetchPodcastWithEpisodes(
     results: Array<Podcast & Episode & { wrapperType?: string; kind?: string }>
   }
 
-  const podcastResult = results.find((r) => r.wrapperType === 'collection')
+  const podcastResult = results.find((r) => r.kind === 'podcast')
   if (!podcastResult) throw new Error(`Podcast ${id} introuvable`)
   const episodes = results.filter((r) => r.kind === 'podcast-episode') as Episode[]
 

@@ -160,7 +160,7 @@ describe('fetchPodcastWithEpisodes', () => {
       json: async () => ({
         results: [
           {
-            wrapperType: 'collection',
+            kind: 'podcast',
             collectionId: 123,
             collectionName: 'My Podcast',
             artistName: 'John Doe',

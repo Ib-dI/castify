@@ -37,10 +37,17 @@ export function PodcastHeader({ podcast }: PodcastHeaderProps) {
 
   // Reset on podcast change; handle images already in cache
   useEffect(() => {
-    setIsDark(null)
+    const resetTimeout = window.setTimeout(() => {
+      setIsDark(null)
+    }, 0)
+
     const img = blurImgRef.current
     if (img?.complete && img.naturalWidth > 0) {
       extractColor(img)
+    }
+
+    return () => {
+      window.clearTimeout(resetTimeout)
     }
   }, [podcast.collectionId, extractColor])
 
@@ -68,14 +75,14 @@ export function PodcastHeader({ podcast }: PodcastHeaderProps) {
         aria-hidden="true"
         crossOrigin="anonymous"
         onLoad={handleBlurLoad}
-        className="absolute inset-0 h-full w-full scale-125 object-cover blur-[40px]"
+        className="absolute inset-0 h-full w-full scale-125 object-cover blur-2xl"
       />
 
       {/* Contrast overlay */}
       <div className={`absolute inset-0 ${overlayOpacity}`} />
 
       {/* Fade bottom edge into page background */}
-      <div className="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-b from-transparent to-background" />
+      <div className="absolute bottom-0 left-0 right-0 h-8 bg-linear-to-b from-transparent to-background" />
 
       {/* Content */}
       <div className="relative flex items-start gap-4 p-4 text-white">
@@ -90,12 +97,12 @@ export function PodcastHeader({ podcast }: PodcastHeaderProps) {
           />
         </div>
         <div className="min-w-0">
-          <h1 className="text-xl font-bold leading-tight">
+          <h1 className="text-xl font-bold leading-tight font-libre-baskerville">
             {podcast.collectionName}
           </h1>
           <p className="mt-1 text-sm text-white/70">{podcast.artistName}</p>
           {podcast.primaryGenreName && (
-            <span className="mt-2 inline-block rounded-full bg-white/20 px-2.5 py-0.5 text-xs text-white">
+            <span className="mt-2 inline-block rounded-full bg-white/20 px-2.5 py-0.5 text-xs text-white ">
               {podcast.primaryGenreName}
             </span>
           )}

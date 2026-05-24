@@ -2,6 +2,54 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+@font-face {
+  font-family: "Berkeley Mono";
+  src: url("/fonts/BerkeleyMono_Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Heldane Text";
+  src: url("/fonts/heldane_text_regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter Variable";
+  src: url("/fonts/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Libre Baskerville";
+  src: url("/fonts/libre_baskerville_italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Redaction 35";
+  src: url("/fonts/Redaction_35_Italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  --font-berkeley-mono: "Berkeley Mono", ui-monospace, monospace;
+  --font-heldane: "Heldane Text", ui-sans-serif, system-ui, sans-serif;
+  --font-inter: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-libre-baskerville: "Libre Baskerville", Georgia, serif;
+  --font-redaction: "Redaction 35", Georgia, serif;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -127,5 +175,25 @@
   }
   html {
     @apply font-sans;
+  }
+
+  .font-berkeley {
+    font-family: var(--font-berkeley-mono);
+  }
+
+  .font-heldane {
+    font-family: var(--font-heldane);
+  }
+
+  .font-inter {
+    font-family: var(--font-inter);
+  }
+
+  .font-libre-baskerville {
+    font-family: var(--font-libre-baskerville);
+  }
+
+  .font-redaction {
+    font-family: var(--font-redaction);
   }
 }

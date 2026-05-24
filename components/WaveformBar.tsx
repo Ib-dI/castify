@@ -1,0 +1,122 @@
+"use client"
+
+import { useCallback, useMemo, useRef, useState } from "react"
+import { generateWaveform } from "@/lib/waveform"
+
+const BARS = 50
+
+function formatTime(s: number): string {
+  if (!isFinite(s) || s < 0) return "0:00"
+  const h = Math.floor(s / 3600)
+  const m = Math.floor((s % 3600) / 60)
+  const sec = Math.floor(s % 60)
+  if (h > 0)
+    return `${h}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`
+  return `${m}:${String(sec).padStart(2, "0")}`
+}
+
+interface WaveformBarProps {
+  trackId: number
+  position: number
+  duration: number
+  onSeek: (position: number) => void
+  color?: string
+}
+
+export function WaveformBar({
+  trackId,
+  position,
+  duration,
+  onSeek,
+  color = "white",
+}: WaveformBarProps) {
+  const bars = useMemo(() => generateWaveform(trackId, BARS), [trackId])
+  const containerRef = useRef<HTMLDivElement>(null)
+  const [isDragging, setIsDragging] = useState(false)
+  const [dragRatio, setDragRatio] = useState(0)
+
+  const progress = duration > 0 ? position / duration : 0
+  const displayRatio = isDragging ? dragRatio : progress
+  const remaining = Math.max(0, duration - position)
+
+  const getRatio = useCallback((clientX: number): number => {
+    const rect = containerRef.current?.getBoundingClientRect()
+    if (!rect) return 0
+    return Math.max(0, Math.min(1, (clientX - rect.left) / rect.width))
+  }, [])
+
+  const handlePointerDown = useCallback(
+    (e: React.PointerEvent) => {
+      e.currentTarget.setPointerCapture(e.pointerId)
+      setIsDragging(true)
+      setDragRatio(getRatio(e.clientX))
+    },
+    [getRatio]
+  )
+
+  const handlePointerMove = useCallback(
+    (e: React.PointerEvent) => {
+      if (!isDragging) return
+      setDragRatio(getRatio(e.clientX))
+    },
+    [isDragging, getRatio]
+  )
+
+  const handlePointerUp = useCallback(
+    (e: React.PointerEvent) => {
+      if (!isDragging) return
+      const ratio = getRatio(e.clientX)
+      setIsDragging(false)
+      onSeek(ratio * duration)
+    },
+    [isDragging, getRatio, duration, onSeek]
+  )
+
+  return (
+    <div className="w-full select-none">
+      <div
+        ref={containerRef}
+        className="relative flex items-end gap-px h-16 cursor-pointer py-3 touch-none"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+      >
+        {bars.map((height, i) => {
+          const barRatio = (i + 0.5) / BARS
+          const active = barRatio <= displayRatio
+          return (
+            <div
+              key={i}
+              className="flex-1 min-w-0 rounded-[1px]"
+              style={{
+                height: `${Math.round(height * 100)}%`,
+                backgroundColor: active ? color : "rgba(255,255,255,0.25)",
+              }}
+            />
+          )
+        })}
+
+        {/* Thumb */}
+        <div
+          className="absolute rounded-full bg-white pointer-events-none"
+          style={{
+            left: `${displayRatio * 100}%`,
+            top: "50%",
+            width: isDragging ? 20 : 14,
+            height: isDragging ? 20 : 14,
+            transform: "translate(-50%, -50%)",
+            transition: isDragging
+              ? "none"
+              : "width 120ms, height 120ms",
+          }}
+        />
+      </div>
+
+      <div className="flex justify-between text-xs text-white/60 -mt-1">
+        <span>{formatTime(position)}</span>
+        <span>-{formatTime(remaining)}</span>
+      </div>
+    </div>
+  )
+}

@@ -39,31 +39,33 @@ function SearchBarInner() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex gap-2">
+    <form onSubmit={handleSubmit} className="flex gap-2 flex-col sm:flex-row">
       <Input
         value={term}
         onChange={(e) => setTerm(e.target.value)}
         placeholder="Rechercher un podcast…"
         className="flex-1"
       />
-      <Select value={country} onValueChange={setCountry}>
-        <SelectTrigger className="w-36">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectGroup>
-            <SelectItem value="FR">🇫🇷 France</SelectItem>
-            <SelectItem value="US">🇺🇸 États-Unis</SelectItem>
-            <SelectItem value="CA">🇨🇦 Canada</SelectItem>
-            <SelectItem value="GB">🇬🇧 UK</SelectItem>
-            <SelectItem value="JP">🇯🇵 Japon</SelectItem>
-          </SelectGroup>
-        </SelectContent>
-      </Select>
-      <Button type="submit">
-        <Search className="h-4 w-4" />
-        <span className="sr-only">Rechercher</span>
-      </Button>
+      <div className="flex">
+        <Select value={country} onValueChange={setCountry}>
+          <SelectTrigger className="w-36">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              <SelectItem value="FR">🇫🇷 France</SelectItem>
+              <SelectItem value="US">🇺🇸 États-Unis</SelectItem>
+              <SelectItem value="CA">🇨🇦 Canada</SelectItem>
+              <SelectItem value="GB">🇬🇧 UK</SelectItem>
+              <SelectItem value="JP">🇯🇵 Japon</SelectItem>
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+        <Button type="submit">
+          <Search className="h-4 w-4" />
+          <span className="sr-only">Rechercher</span>
+        </Button>
+      </div>
     </form>
   )
 }

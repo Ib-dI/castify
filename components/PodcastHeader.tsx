@@ -9,41 +9,50 @@ interface PodcastHeaderProps {
   podcast: Podcast
 }
 
+// Module-level singleton — avoids null-guard race with onLoad
+const fac = new FastAverageColor()
 const GRADIENT_ALPHA = 0.45
 
 export function PodcastHeader({ podcast }: PodcastHeaderProps) {
   const [gradientColor, setGradientColor] = useState<string | null>(null)
   const mountedRef = useRef(true)
-  const facRef = useRef<FastAverageColor | null>(null)
+  const wrapperRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    facRef.current = new FastAverageColor()
-    return () => {
-      facRef.current?.destroy()
-      facRef.current = null
-      mountedRef.current = false
-    }
+    mountedRef.current = true
+    return () => { mountedRef.current = false }
   }, [])
 
-  useEffect(() => {
-    setGradientColor(null)
-  }, [podcast.collectionId])
-
-  const handleLoad = useCallback((e: React.SyntheticEvent<HTMLImageElement>) => {
-    if (!facRef.current) return
-    facRef.current
-      .getColorAsync(e.currentTarget)
+  const extractColor = useCallback((img: HTMLImageElement) => {
+    fac
+      .getColorAsync(img)
       .then((color) => {
         if (!mountedRef.current) return
         const [r, g, b] = color.value
         setGradientColor(`rgba(${r}, ${g}, ${b}, ${GRADIENT_ALPHA})`)
       })
       .catch((err) => {
-        if (process.env.NODE_ENV === 'development') {
-          console.warn('[PodcastHeader] color extraction failed', err)
+        if (process.env.NODE_ENV === "development") {
+          console.warn("[PodcastHeader] color extraction failed", err)
         }
       })
   }, [])
+
+  // Reset on podcast change and handle images already in cache
+  useEffect(() => {
+    setGradientColor(null)
+    const img = wrapperRef.current?.querySelector("img")
+    if (img?.complete && img.naturalWidth > 0) {
+      extractColor(img)
+    }
+  }, [podcast.collectionId, extractColor])
+
+  const handleLoad = useCallback(
+    (e: React.SyntheticEvent<HTMLImageElement>) => {
+      extractColor(e.currentTarget)
+    },
+    [extractColor]
+  )
 
   const artworkSrc = podcast.artworkUrl600 ?? podcast.artworkUrl100
 
@@ -56,7 +65,10 @@ export function PodcastHeader({ podcast }: PodcastHeaderProps) {
           : undefined
       }
     >
-      <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl shadow">
+      <div
+        ref={wrapperRef}
+        className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl shadow"
+      >
         <Image
           src={artworkSrc}
           alt={podcast.collectionName}

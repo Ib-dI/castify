@@ -14,21 +14,45 @@ import {
 } from "@/components/ui/select"
 import { Search } from "lucide-react"
 
+const STORAGE_KEY = "castify-country"
+
+function getStoredCountry(): string | null {
+  try {
+    return localStorage.getItem(STORAGE_KEY)
+  } catch {
+    return null
+  }
+}
+
 function SearchBarInner() {
   const searchParams = useSearchParams()
   const router = useRouter()
 
   const qParam = searchParams.get("q") ?? ""
-  const countryParam = searchParams.get("country") ?? "FR"
+  const countryFromUrl = searchParams.get("country")
 
   const [term, setTerm] = useState(qParam)
-  const [country, setCountry] = useState(countryParam)
+  const [country, setCountry] = useState(
+    () => countryFromUrl ?? getStoredCountry() ?? "FR"
+  )
   const [prevSearchParams, setPrevSearchParams] = useState(searchParams)
 
   if (searchParams !== prevSearchParams) {
     setPrevSearchParams(searchParams)
     setTerm(qParam)
-    setCountry(countryParam)
+    // Only override country if the URL explicitly carries it
+    if (countryFromUrl) {
+      setCountry(countryFromUrl)
+    }
+  }
+
+  function handleCountryChange(value: string) {
+    setCountry(value)
+    try {
+      localStorage.setItem(STORAGE_KEY, value)
+    } catch {
+      // ignore (private browsing)
+    }
   }
 
   function handleSubmit(e: React.FormEvent) {
@@ -47,7 +71,7 @@ function SearchBarInner() {
         className="flex-1"
       />
       <div className="flex">
-        <Select value={country} onValueChange={setCountry}>
+        <Select value={country} onValueChange={handleCountryChange}>
           <SelectTrigger className="w-36">
             <SelectValue />
           </SelectTrigger>

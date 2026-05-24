@@ -5,42 +5,50 @@ import Image from "next/image"
 import { FastAverageColor } from "fast-average-color"
 import { usePlayer } from "./PlayerProvider"
 
+const fac = new FastAverageColor()
 const GRADIENT_ALPHA = 0.45
 
 export function AudioPlayer() {
   const { episode, podcast, audioRef, setIsPlaying } = usePlayer()
   const [gradientColor, setGradientColor] = useState<string | null>(null)
   const mountedRef = useRef(true)
-  const facRef = useRef<FastAverageColor | null>(null)
+  const artworkWrapperRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    facRef.current = new FastAverageColor()
-    return () => {
-      facRef.current?.destroy()
-      facRef.current = null
-      mountedRef.current = false
-    }
+    mountedRef.current = true
+    return () => { mountedRef.current = false }
   }, [])
 
-  useEffect(() => {
-    setGradientColor(null)
-  }, [episode?.trackId])
-
-  const handleArtworkLoad = useCallback((e: React.SyntheticEvent<HTMLImageElement>) => {
-    if (!facRef.current) return
-    facRef.current
-      .getColorAsync(e.currentTarget)
+  const extractColor = useCallback((img: HTMLImageElement) => {
+    fac
+      .getColorAsync(img)
       .then((color) => {
         if (!mountedRef.current) return
         const [r, g, b] = color.value
         setGradientColor(`rgba(${r}, ${g}, ${b}, ${GRADIENT_ALPHA})`)
       })
       .catch((err) => {
-        if (process.env.NODE_ENV === 'development') {
-          console.warn('[AudioPlayer] color extraction failed', err)
+        if (process.env.NODE_ENV === "development") {
+          console.warn("[AudioPlayer] color extraction failed", err)
         }
       })
   }, [])
+
+  // Reset on episode change and handle cached artwork
+  useEffect(() => {
+    setGradientColor(null)
+    const img = artworkWrapperRef.current?.querySelector("img")
+    if (img?.complete && img.naturalWidth > 0) {
+      extractColor(img)
+    }
+  }, [episode?.trackId, extractColor])
+
+  const handleArtworkLoad = useCallback(
+    (e: React.SyntheticEvent<HTMLImageElement>) => {
+      extractColor(e.currentTarget)
+    },
+    [extractColor]
+  )
 
   if (!episode) return null
 
@@ -60,15 +68,17 @@ export function AudioPlayer() {
     >
       <div className="mx-auto flex max-w-225 items-center gap-3 p-3">
         {artwork && (
-          <Image
-            src={artwork}
-            alt={episode.trackName}
-            width={48}
-            height={48}
-            className="shrink-0 rounded"
-            crossOrigin="anonymous"
-            onLoad={handleArtworkLoad}
-          />
+          <div ref={artworkWrapperRef}>
+            <Image
+              src={artwork}
+              alt={episode.trackName}
+              width={48}
+              height={48}
+              className="shrink-0 rounded"
+              crossOrigin="anonymous"
+              onLoad={handleArtworkLoad}
+            />
+          </div>
         )}
         <div className="hidden min-w-0 flex-1 sm:block">
           <p className="line-clamp-1 text-sm font-medium">{episode.trackName}</p>

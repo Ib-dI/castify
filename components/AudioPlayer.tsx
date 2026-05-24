@@ -6,7 +6,7 @@ import { FastAverageColor } from "fast-average-color"
 import { usePlayer } from "./PlayerProvider"
 
 const fac = new FastAverageColor()
-const GRADIENT_ALPHA = 0.45
+const GRADIENT_ALPHA = 0.7
 
 export function AudioPlayer() {
   const { episode, podcast, audioRef, setIsPlaying } = usePlayer()

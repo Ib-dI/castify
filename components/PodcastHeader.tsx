@@ -14,7 +14,7 @@ const fac = new FastAverageColor()
 export function PodcastHeader({ podcast }: PodcastHeaderProps) {
   const [isDark, setIsDark] = useState<boolean | null>(null)
   const mountedRef = useRef(true)
-  const wrapperRef = useRef<HTMLDivElement>(null)
+  const blurImgRef = useRef<HTMLImageElement>(null)
 
   useEffect(() => {
     mountedRef.current = true
@@ -38,9 +38,7 @@ export function PodcastHeader({ podcast }: PodcastHeaderProps) {
   // Reset on podcast change; handle images already in cache
   useEffect(() => {
     setIsDark(null)
-    const img = wrapperRef.current?.querySelector(
-      "img[aria-hidden]"
-    ) as HTMLImageElement | null
+    const img = blurImgRef.current
     if (img?.complete && img.naturalWidth > 0) {
       extractColor(img)
     }
@@ -53,17 +51,19 @@ export function PodcastHeader({ podcast }: PodcastHeaderProps) {
     [extractColor]
   )
 
+  const blurSrc = podcast.artworkUrl100
   const artworkSrc = podcast.artworkUrl600 ?? podcast.artworkUrl100
 
   // Stronger overlay on light artwork (isDark=false) to keep white text readable
   const overlayOpacity = isDark === false ? "bg-black/45" : "bg-black/20"
 
   return (
-    <div ref={wrapperRef} className="relative overflow-hidden rounded-xl">
+    <div className="relative overflow-hidden rounded-xl">
       {/* Blurred background — native img to avoid next/image wrapper constraints */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={artworkSrc}
+        ref={blurImgRef}
+        src={blurSrc}
         alt=""
         aria-hidden="true"
         crossOrigin="anonymous"

@@ -88,3 +88,23 @@ export function episodeToPodcast(episode: Episode): Podcast {
     artworkUrl100: episode.artworkUrl100 ?? '',
   }
 }
+
+export async function fetchPodcastWithEpisodes(
+  id: number
+): Promise<{ podcast: Podcast; episodes: Episode[] }> {
+  const res = await fetch(
+    `https://itunes.apple.com/lookup?id=${id}&media=podcast&entity=podcastEpisode&limit=20`,
+    { next: { revalidate: 3600 } }
+  )
+  if (!res.ok) throw new Error('fetchPodcastWithEpisodes failed')
+
+  const { results } = (await res.json()) as {
+    results: Array<Podcast & Episode & { wrapperType?: string; kind?: string }>
+  }
+
+  const podcastResult = results.find((r) => r.wrapperType === 'collection')
+  if (!podcastResult) throw new Error(`Podcast ${id} introuvable`)
+  const episodes = results.filter((r) => r.kind === 'podcast-episode') as Episode[]
+
+  return { podcast: podcastResult as Podcast, episodes }
+}

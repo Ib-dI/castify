@@ -1,5 +1,5 @@
 import { vi, beforeEach, afterEach } from 'vitest'
-import { fetchTrending, searchPodcasts, searchEpisodes, episodeToPodcast, Episode } from './getPodcast'
+import { fetchTrending, searchPodcasts, searchEpisodes, episodeToPodcast, Episode, fetchPodcastWithEpisodes } from './getPodcast'
 
 const mockRssResponse = {
   feed: {
@@ -147,5 +147,48 @@ describe('episodeToPodcast', () => {
     }
 
     expect(() => episodeToPodcast(episode)).toThrow()
+  })
+})
+
+describe('fetchPodcastWithEpisodes', () => {
+  beforeEach(() => { vi.stubGlobal('fetch', vi.fn()) })
+  afterEach(() => { vi.unstubAllGlobals() })
+
+  it('sépare le podcast de ses épisodes depuis la réponse lookup', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        results: [
+          {
+            wrapperType: 'collection',
+            collectionId: 123,
+            collectionName: 'My Podcast',
+            artistName: 'John Doe',
+            artworkUrl100: 'https://example.com/art.jpg',
+          },
+          {
+            kind: 'podcast-episode',
+            trackId: 1001,
+            trackName: 'Episode 1',
+            episodeUrl: 'https://example.com/ep1.mp3',
+            releaseDate: '2024-01-01T00:00:00Z',
+          },
+          {
+            kind: 'podcast-episode',
+            trackId: 1002,
+            trackName: 'Episode 2',
+            episodeUrl: 'https://example.com/ep2.mp3',
+            releaseDate: '2024-01-08T00:00:00Z',
+          },
+        ],
+      }),
+    } as Response)
+
+    const { podcast, episodes } = await fetchPodcastWithEpisodes(123)
+
+    expect(podcast.collectionId).toBe(123)
+    expect(podcast.collectionName).toBe('My Podcast')
+    expect(episodes).toHaveLength(2)
+    expect(episodes[0].trackId).toBe(1001)
   })
 })

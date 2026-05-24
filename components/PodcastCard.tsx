@@ -15,7 +15,7 @@ export function PodcastCard({ podcast, priority = false }: PodcastCardProps) {
       href={`/podcast/${podcast.collectionId}`}
       className="group flex flex-col gap-2 rounded-xl p-2 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <div className="relative aspect-square w-full overflow-hidden rounded-lg shadow-sm group-hover:shadow-md transition-shadow">
+      <div className="relative aspect-square w-full overflow-hidden rounded-lg shadow-sm">
         <Image
           src={artwork}
           alt={podcast.collectionName}
@@ -26,7 +26,12 @@ export function PodcastCard({ podcast, priority = false }: PodcastCardProps) {
         />
       </div>
       <div className="px-1">
-        <p className="line-clamp-2 text-sm font-medium leading-tight">
+        {podcast.primaryGenreName && (
+          <span className="mb-0.5 inline-block text-[10px] font-semibold uppercase tracking-wider text-primary/70">
+            {podcast.primaryGenreName}
+          </span>
+        )}
+        <p className="font-libre-baskerville line-clamp-2 text-sm leading-snug">
           {podcast.collectionName}
         </p>
         <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">

@@ -2,7 +2,6 @@
 
 import { useState, Suspense, useId, useTransition } from "react"
 import { useSearchParams, useRouter } from "next/navigation"
-import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import {
   Select,
@@ -12,6 +11,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group"
 import { Search, X, SlidersHorizontal, Loader2 } from "lucide-react"
 
 const STORAGE_KEY = "castify-country"
@@ -93,37 +98,47 @@ function SearchBarInner() {
     >
       {/* Primary row: input + submit */}
       <div className="flex gap-2">
-        <div className="relative flex-1">
+        <div className="flex-1">
           <label htmlFor={inputId} className="sr-only">
             Rechercher un podcast
           </label>
-          <Input
-            id={inputId}
-            value={term}
-            onChange={handleTermChange}
-            placeholder="Rechercher un podcast…"
-            maxLength={MAX_QUERY_LENGTH}
-            aria-invalid={emptyError}
-            aria-describedby={
-              emptyError
-                ? "search-error"
-                : term.length >= COUNTER_WARN_AT
-                  ? "search-counter"
-                  : undefined
-            }
-            disabled={isPending}
-            className="pr-8"
-          />
-          {term.length > 0 && (
-            <button
-              type="button"
-              onClick={handleClear}
-              aria-label="Effacer la recherche"
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
+          <InputGroup className="h-9">
+            <InputGroupAddon align="inline-start">
+              {isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Search />
+              )}
+            </InputGroupAddon>
+            <InputGroupInput
+              id={inputId}
+              value={term}
+              onChange={handleTermChange}
+              placeholder="Rechercher un podcast…"
+              maxLength={MAX_QUERY_LENGTH}
+              aria-invalid={emptyError}
+              aria-describedby={
+                emptyError
+                  ? "search-error"
+                  : term.length >= COUNTER_WARN_AT
+                    ? "search-counter"
+                    : undefined
+              }
+              disabled={isPending}
+            />
+            {term.length > 0 && (
+              <InputGroupAddon align="inline-end">
+                <InputGroupButton
+                  type="button"
+                  onClick={handleClear}
+                  aria-label="Effacer la recherche"
+                  size="icon-sm"
+                >
+                  <X className="h-4 w-4" />
+                </InputGroupButton>
+              </InputGroupAddon>
+            )}
+          </InputGroup>
         </div>
 
         <Button
@@ -140,12 +155,8 @@ function SearchBarInner() {
         </Button>
 
         <Button type="submit" aria-label="Lancer la recherche" disabled={isPending}>
-          {isPending ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Search className="h-4 w-4" />
-          )}
-          <span className="sr-only">{isPending ? "Recherche en cours…" : "Rechercher"}</span>
+          <Search className="h-4 w-4" />
+          <span className="sr-only">Rechercher</span>
         </Button>
       </div>
 

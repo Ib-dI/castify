@@ -2,6 +2,7 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useReducer,
   useRef,
@@ -93,13 +94,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     dispatch({ type: "SET_IS_PLAYING", isPlaying: value })
   }
 
-  function setDuration(duration: number) {
+  const setDuration = useCallback((duration: number) => {
     dispatch({ type: "SET_DURATION", duration })
-  }
+  }, [])
 
-  function setPosition(position: number) {
+  const setPosition = useCallback((position: number) => {
     dispatch({ type: "SET_POSITION", position })
-  }
+  }, [])
 
   function seek(position: number) {
     if (audioRef.current) audioRef.current.currentTime = position

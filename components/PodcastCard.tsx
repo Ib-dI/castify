@@ -9,9 +9,10 @@ interface PodcastCardProps {
 }
 
 function RankBadge({ rank }: { rank: number }) {
-  const fontSize = rank >= 10 ? 8 : 10
+  const fontSize = rank >= 100 ? 6 : rank >= 10 ? 8 : 10
   return (
     <svg
+      role="img"
       width="22"
       height="22"
       viewBox="0 0 24 24"
@@ -50,7 +51,7 @@ export function PodcastCard({ podcast, rank, priority = false }: PodcastCardProp
   return (
     <Link
       href={`/podcast/${podcast.collectionId}`}
-      className="group relative flex flex-col gap-2 rounded-xl p-2 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group flex flex-col gap-2 rounded-xl p-2 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="relative aspect-square w-full overflow-hidden rounded-lg shadow-sm">
         <Image
@@ -61,6 +62,11 @@ export function PodcastCard({ podcast, rank, priority = false }: PodcastCardProp
           className="object-cover"
           priority={priority}
         />
+        {rank !== undefined && (
+          <div className="absolute bottom-2 right-2 pointer-events-none">
+            <RankBadge rank={rank} />
+          </div>
+        )}
       </div>
       <div className="px-1">
         {podcast.primaryGenreName && (
@@ -75,11 +81,6 @@ export function PodcastCard({ podcast, rank, priority = false }: PodcastCardProp
           {podcast.artistName}
         </p>
       </div>
-      {rank !== undefined && (
-        <div className="absolute bottom-2 right-2 pointer-events-none">
-          <RankBadge rank={rank} />
-        </div>
-      )}
     </Link>
   )
 }

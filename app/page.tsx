@@ -30,7 +30,7 @@ export default async function Home({ searchParams }: Props) {
           <h2 className="text-lg font-semibold">Tendances</h2>
           <CountrySelector country={country} />
         </div>
-        {hasError ? <TrendingError /> : <PodcastGrid podcasts={podcasts} />}
+        {hasError ? <TrendingError /> : <PodcastGrid podcasts={podcasts} showRanks />}
       </section>
     </div>
   )

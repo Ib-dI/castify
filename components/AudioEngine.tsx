@@ -8,9 +8,15 @@ import type { Episode, Podcast } from "@/lib/getPodcast"
 
 function buildMediaMetadata(episode: Episode, podcast: Podcast): MediaMetadata {
   const artwork: MediaImage[] = []
-  const small = podcast.artworkUrl100 || episode.artworkUrl100 || episode.artworkUrl160
-  const big   = podcast.artworkUrl600 ?? upgradeArtwork(small)
-  if (small) artwork.push({ src: small, sizes: "100x100", type: "image/jpeg" })
+  // Track which field supplies the small image to set the correct sizes hint
+  const url100 = podcast.artworkUrl100 || episode.artworkUrl100
+  const small = url100 || episode.artworkUrl160
+  const smallSizes = url100 ? "100x100" : "160x160"
+  // Prefer the explicit 600-px field; fall back to upgradeArtwork only when the
+  // iTunes dimension pattern is present (i.e. upgradeArtwork actually changes the URL)
+  const upgraded = upgradeArtwork(small)
+  const big = podcast.artworkUrl600 || (upgraded !== small ? upgraded : undefined)
+  if (small) artwork.push({ src: small, sizes: smallSizes, type: "image/jpeg" })
   if (big && big !== small) artwork.push({ src: big, sizes: "600x600", type: "image/jpeg" })
   return new MediaMetadata({
     title:  episode.trackName,
@@ -49,9 +55,10 @@ export function AudioEngine() {
     } catch {}
   }, [episode, podcast])
 
-  // MediaSession action handlers — set once, closures always read the live ref
+  // MediaSession action handlers — guarded on episode so they don't hijack OS
+  // controls before any audio is loaded; re-registered when the episode changes
   useEffect(() => {
-    if (!("mediaSession" in navigator)) return
+    if (!episode || !("mediaSession" in navigator)) return
 
     navigator.mediaSession.setActionHandler("play", () => { audioRef.current?.play() })
     navigator.mediaSession.setActionHandler("pause", () => { audioRef.current?.pause() })
@@ -67,7 +74,12 @@ export function AudioEngine() {
       }
     })
     navigator.mediaSession.setActionHandler("seekto", (d) => {
-      if (d.seekTime != null && audioRef.current) audioRef.current.currentTime = d.seekTime
+      if (d.seekTime != null && audioRef.current) {
+        const { duration } = audioRef.current
+        audioRef.current.currentTime = isFinite(duration)
+          ? Math.min(Math.max(0, d.seekTime), duration)
+          : Math.max(0, d.seekTime)
+      }
     })
 
     return () => {
@@ -75,13 +87,20 @@ export function AudioEngine() {
         try { navigator.mediaSession.setActionHandler(action, null) } catch {}
       }
     }
-  }, [audioRef])
+  }, [audioRef, episode])
 
-  // Sync playbackState → mediaSession
+  // Sync playbackState → mediaSession; reset to "none" on unmount or when no episode
   useEffect(() => {
     if (!("mediaSession" in navigator)) return
+    if (!episode) {
+      navigator.mediaSession.playbackState = "none"
+      return
+    }
     navigator.mediaSession.playbackState = isPlaying ? "playing" : "paused"
-  }, [isPlaying])
+    return () => {
+      navigator.mediaSession.playbackState = "none"
+    }
+  }, [isPlaying, episode])
 
   const lastUpdateRef = useRef(0)
   const handleTimeUpdate = useCallback(() => {
@@ -97,7 +116,7 @@ export function AudioEngine() {
         try {
           navigator.mediaSession.setPositionState({
             duration: d,
-            position: audio.currentTime,
+            position: Math.min(audio.currentTime, d),
             playbackRate: audio.playbackRate,
           })
         } catch {}
@@ -106,7 +125,10 @@ export function AudioEngine() {
   }, [audioRef, setPosition])
 
   const handleDurationChange = useCallback(() => {
-    if (audioRef.current) setDuration(audioRef.current.duration || 0)
+    if (audioRef.current) {
+      const d = audioRef.current.duration
+      setDuration(isFinite(d) ? d : 0)
+    }
   }, [audioRef, setDuration])
 
   if (!episode) return null
@@ -117,12 +139,7 @@ export function AudioEngine() {
       ref={audioRef}
       src={episode.episodeUrl}
       autoPlay
-      onPlay={() => {
-        setIsPlaying(true)
-        if ("mediaSession" in navigator && episode && podcast) {
-          try { navigator.mediaSession.metadata = buildMediaMetadata(episode, podcast) } catch {}
-        }
-      }}
+      onPlay={() => setIsPlaying(true)}
       onPause={() => setIsPlaying(false)}
       onEnded={() => setIsPlaying(false)}
       onTimeUpdate={handleTimeUpdate}

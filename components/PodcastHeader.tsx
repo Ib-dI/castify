@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import Image from "next/image"
+import { motion, AnimatePresence } from "framer-motion"
+import { ChevronUp } from "lucide-react"
 import { fac } from "@/lib/colorExtractor"
 import { upgradeArtwork } from "@/lib/utils"
 import type { Podcast } from "@/lib/getPodcast"
@@ -11,10 +13,15 @@ interface PodcastHeaderProps {
   onColorExtracted?: (rgb: [number, number, number]) => void
 }
 
+const springSpec = { type: "spring", stiffness: 200, damping: 22 } as const
+
 export function PodcastHeader({ podcast, onColorExtracted }: PodcastHeaderProps) {
   const [isDark, setIsDark] = useState<boolean | null>(null)
+  const [isExpanded, setIsExpanded] = useState(true)
   const mountedRef = useRef(true)
   const blurImgRef = useRef<HTMLImageElement>(null)
+
+  const hasDetails = !!(podcast.description || podcast.feedUrl || podcast.trackCount || podcast.genres?.length || podcast.releaseDate)
 
   useEffect(() => {
     mountedRef.current = true
@@ -36,7 +43,6 @@ export function PodcastHeader({ podcast, onColorExtracted }: PodcastHeaderProps)
       })
   }, [onColorExtracted])
 
-  // Reset on podcast change; handle images already in cache
   useEffect(() => {
     const resetTimeout = window.setTimeout(() => {
       setIsDark(null)
@@ -61,13 +67,11 @@ export function PodcastHeader({ podcast, onColorExtracted }: PodcastHeaderProps)
 
   const blurSrc = podcast.artworkUrl600 ?? upgradeArtwork(podcast.artworkUrl100) ?? podcast.artworkUrl100
   const artworkSrc = podcast.artworkUrl600 ?? upgradeArtwork(podcast.artworkUrl100) ?? podcast.artworkUrl100
-
-  // Stronger overlay on light artwork (isDark=false) to keep white text readable
   const overlayOpacity = isDark === false ? "bg-black/45" : "bg-black/20"
 
   return (
     <div className="relative overflow-hidden rounded-xl">
-      {/* Blurred background — native img to avoid next/image wrapper constraints */}
+      {/* Blurred background */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         ref={blurImgRef}
@@ -94,18 +98,96 @@ export function PodcastHeader({ podcast, onColorExtracted }: PodcastHeaderProps)
             crossOrigin="anonymous"
           />
         </div>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <h1 className="text-xl font-bold leading-tight font-libre-baskerville">
             {podcast.collectionName}
           </h1>
           <p className="mt-1 text-sm text-white/70">{podcast.artistName}</p>
           {podcast.primaryGenreName && (
-            <span className="mt-2 inline-block rounded-full bg-white/20 px-2.5 py-0.5 text-xs text-white ">
+            <span className="mt-2 inline-block rounded-full bg-white/20 px-2.5 py-0.5 text-xs text-white">
               {podcast.primaryGenreName}
             </span>
           )}
         </div>
+
+        {/* Chevron toggle — only if there's expandable content */}
+        {hasDetails && (
+          <motion.button
+            onClick={() => setIsExpanded((v) => !v)}
+            animate={{ rotate: isExpanded ? 0 : 180 }}
+            transition={springSpec}
+            className="shrink-0 flex items-center justify-center h-8 w-8 rounded-full text-white/60 hover:text-white hover:bg-white/10 transition-colors"
+            aria-label={isExpanded ? "Réduire" : "Voir la description"}
+            aria-expanded={isExpanded}
+          >
+            <ChevronUp className="h-4 w-4" />
+          </motion.button>
+        )}
       </div>
+
+      {/* Expandable description */}
+      <AnimatePresence initial={false}>
+        {isExpanded && hasDetails && (
+          <motion.div
+            key="details"
+            initial={{ height: 0 }}
+            animate={{ height: "auto" }}
+            exit={{ height: 0 }}
+            transition={springSpec}
+            className="overflow-hidden relative"
+          >
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={springSpec}
+              className="px-4 pb-4 space-y-2"
+            >
+              {podcast.description && (
+                <p className="text-sm text-white/70 leading-relaxed line-clamp-4">
+                  {podcast.description}
+                </p>
+              )}
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              {podcast.trackCount !== undefined && (
+                <span className="text-xs text-white/60">
+                  {podcast.trackCount} épisode{podcast.trackCount !== 1 ? "s" : ""}
+                </span>
+              )}
+              {podcast.releaseDate && (
+                <span className="text-xs text-white/60">
+                  Mis à jour{" "}
+                  {new Date(podcast.releaseDate).toLocaleDateString("fr-FR", {
+                    month: "long",
+                    year: "numeric",
+                  })}
+                </span>
+              )}
+              {podcast.contentAdvisoryRating === "explicit" && (
+                <span className="text-xs text-white/50 rounded px-1.5 py-0.5 border border-white/20">
+                  Explicite
+                </span>
+              )}
+              {podcast.genres && podcast.genres.length > 1 && (
+                <span className="text-xs text-white/50">
+                  {podcast.genres.slice(1).join(" · ")}
+                </span>
+              )}
+              {podcast.feedUrl && (
+                <a
+                  href={podcast.feedUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs text-white/40 hover:text-white/70 transition-colors underline underline-offset-2"
+                >
+                  RSS
+                </a>
+              )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

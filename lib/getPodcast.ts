@@ -7,6 +7,10 @@ export interface Podcast {
   primaryGenreName?: string
   feedUrl?: string
   trackCount?: number
+  genres?: string[]
+  releaseDate?: string
+  contentAdvisoryRating?: string
+  description?: string
 }
 
 export interface Episode {
@@ -95,11 +99,45 @@ export function episodeToPodcast(episode: Episode): Podcast {
   }
 }
 
+export async function fetchRssDescription(feedUrl: string): Promise<string | null> {
+  try {
+    const res = await fetch(feedUrl, {
+      next: { revalidate: 86400 },
+      headers: { Accept: "application/rss+xml, application/xml, text/xml" },
+    })
+    if (!res.ok) return null
+    const xml = await res.text()
+
+    // Work only on the channel header — stop before the first episode
+    const channel = xml.split(/<item[\s>]/)[0]
+
+    const extractTag = (tag: string) => {
+      const match = channel.match(
+        new RegExp(`<${tag}[^>]*>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?<\\/${tag}>`)
+      )
+      if (!match) return null
+      // Strip HTML tags and decode basic entities
+      return match[1]
+        .replace(/<[^>]+>/g, "")
+        .replace(/&amp;/g, "&")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'")
+        .trim()
+    }
+
+    return extractTag("itunes:summary") ?? extractTag("description")
+  } catch {
+    return null
+  }
+}
+
 export async function fetchPodcastWithEpisodes(
   id: number
 ): Promise<{ podcast: Podcast; episodes: Episode[] }> {
   const res = await fetch(
-    `https://itunes.apple.com/lookup?id=${id}&media=podcast&entity=podcastEpisode&limit=20`,
+    `https://itunes.apple.com/lookup?id=${id}&media=podcast&entity=podcastEpisode&limit=100`,
     { next: { revalidate: 3600 } }
   )
   if (!res.ok) throw new Error('fetchPodcastWithEpisodes failed')

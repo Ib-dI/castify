@@ -39,17 +39,27 @@ export function ScreenPlayer() {
     void controls.start({ y: 0, transition: { type: "spring", damping: 32, stiffness: 300 } })
   }, [controls])
 
+  const handleClose = useCallback(async () => {
+    await controls.start({ y: "100%", transition: { type: "tween", ease: [0.4, 0, 0.6, 1], duration: 0.42 } })
+    closeScreen()
+  }, [controls, closeScreen])
+
   const handleDragEnd = useCallback(
     async (_: PointerEvent, info: PanInfo) => {
       if (info.offset.y > 80 || info.velocity.y > 400) {
-        await controls.start({ y: "100%", transition: { type: "spring", damping: 30, stiffness: 300 } })
-        closeScreen()
+        await handleClose()
       } else {
         void controls.start({ y: 0, transition: { type: "spring", damping: 25, stiffness: 400 } })
       }
     },
-    [controls, closeScreen]
+    [controls, handleClose]
   )
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") void handleClose() }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [handleClose])
 
   const handleArtworkLoad = useCallback(
     (e: React.SyntheticEvent<HTMLImageElement>) => {
@@ -126,7 +136,7 @@ export function ScreenPlayer() {
           onPointerDown={startDismiss}
         >
           <button
-            onClick={closeScreen}
+            onClick={() => void handleClose()}
             onPointerDown={(e) => e.stopPropagation()}
             className="absolute left-2 -top-1 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-white/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
             aria-label="Fermer le lecteur"

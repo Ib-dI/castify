@@ -195,11 +195,9 @@ export function ScreenPlayer() {
         </div>
 
         {/* Shelf — prend l'espace restant */}
-        <div className="flex-1 min-h-0 w-full relative">
-          <div className="px-4 pb-8 pt-2 h-full">
-            <div className="min-w-max">
-              <PlayerShelf />
-            </div>
+        <div className="flex-1 min-h-0 w-full">
+          <div className="w-full px-4 pb-8 pt-2">
+            <PlayerShelf />
           </div>
         </div>
       </div>

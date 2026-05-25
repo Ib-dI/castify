@@ -201,11 +201,6 @@ export function ScreenPlayer() {
               <PlayerShelf />
             </div>
           </div>
-          {/* Fade right — hint de scroll */}
-          {/* <div
-            className="pointer-events-none absolute inset-y-0 right-0 w-10"
-            style={{ background: `linear-gradient(to right, transparent, ${bgColor})` }}
-          /> */}
         </div>
       </div>
     </motion.div>

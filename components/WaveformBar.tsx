@@ -3,7 +3,7 @@
 import { generateWaveform } from "@/lib/waveform"
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react"
 
-const BAR_PX = 6 // target bar width in pixels — keeps density consistent across screen sizes
+const BAR_PX = 5 // target bar width in pixels — keeps density consistent across screen sizes
 
 function formatTime(s: number): string {
   if (!isFinite(s) || s < 0) return "0:00"
@@ -31,7 +31,7 @@ export function WaveformBar({
   color = "white",
 }: WaveformBarProps) {
   const containerRef = useRef<HTMLDivElement>(null)
-  const [barCount, setBarCount] = useState(50)
+  const [barCount, setBarCount] = useState(100)
   const bars = useMemo(() => generateWaveform(trackId, barCount), [trackId, barCount])
   const [isDragging, setIsDragging] = useState(false)
   const [dragRatio, setDragRatio] = useState(0)
@@ -126,7 +126,7 @@ export function WaveformBar({
         aria-valuemin={0}
         aria-valuemax={Math.round(duration)}
         aria-valuenow={Math.round(position)}
-        className="relative flex items-end gap-px h-16 cursor-pointer py-3 touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded"
+        className="relative flex items-center gap-px h-16 cursor-pointer py-2 touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}

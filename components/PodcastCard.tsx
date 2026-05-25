@@ -31,7 +31,7 @@ export function PodcastCard({ podcast, priority = false }: PodcastCardProps) {
             {podcast.primaryGenreName}
           </span>
         )}
-        <p className="font-libre-baskerville line-clamp-2 text-sm leading-snug">
+        <p className="font-libre-baskervilleS line-clamp-2 text-sm leading-snug">
           {podcast.collectionName}
         </p>
         <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">

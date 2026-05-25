@@ -3,7 +3,7 @@
 import { generateWaveform } from "@/lib/waveform"
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react"
 
-const BARS = 50
+const BAR_PX = 6 // target bar width in pixels — keeps density consistent across screen sizes
 
 function formatTime(s: number): string {
   if (!isFinite(s) || s < 0) return "0:00"
@@ -30,12 +30,24 @@ export function WaveformBar({
   onSeek,
   color = "white",
 }: WaveformBarProps) {
-  const bars = useMemo(() => generateWaveform(trackId, BARS), [trackId])
   const containerRef = useRef<HTMLDivElement>(null)
+  const [barCount, setBarCount] = useState(50)
+  const bars = useMemo(() => generateWaveform(trackId, barCount), [trackId, barCount])
   const [isDragging, setIsDragging] = useState(false)
   const [dragRatio, setDragRatio] = useState(0)
   // Maintient la position visuelle après le release, jusqu'à ce que l'audio confirme le seek
   const [pendingScrubRatio, setPendingScrubRatio] = useState<number | null>(null)
+
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el) return
+    const observer = new ResizeObserver(([entry]) => {
+      const w = entry.contentRect.width
+      if (w > 0) setBarCount(Math.max(20, Math.round(w / BAR_PX)))
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
 
   const progress = duration > 0 ? position / duration : 0
 
@@ -122,7 +134,7 @@ export function WaveformBar({
         onKeyDown={handleKeyDown}
       >
         {bars.map((height, i) => {
-          const barRatio = (i + 0.5) / BARS
+          const barRatio = (i + 0.5) / barCount
           const active = barRatio <= displayRatio
           return (
             <div

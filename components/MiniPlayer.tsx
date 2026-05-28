@@ -74,14 +74,6 @@ export function MiniPlayer() {
     [openScreen]
   )
 
-  const handleTap = useCallback(
-    (e: MouseEvent | TouchEvent | PointerEvent) => {
-      if ((e.target as HTMLElement).closest("button, [data-no-open]")) return
-      openScreen()
-    },
-    [openScreen]
-  )
-
   if (!episode) return null
 
   const artwork =
@@ -94,7 +86,7 @@ export function MiniPlayer() {
 
   return (
     <motion.div
-      className="fixed bottom-0 left-0 right-0 z-40 px-1.5 pb-1.5 max-w-225 mx-auto"
+      className="fixed bottom-0 left-0 right-0 z-40 px-1.5 pb-1.5"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 20 }}
@@ -105,7 +97,6 @@ export function MiniPlayer() {
       dragMomentum={false}
       dragTransition={{ bounceStiffness: 400, bounceDamping: 30 }}
       onDragEnd={handleSwipeUp}
-      onTap={handleTap}
     >
       <div
         className="relative overflow-hidden rounded-xl bg-card shadow-xl border border-border/40"
@@ -116,6 +107,14 @@ export function MiniPlayer() {
         }
       >
         <div className="flex h-16 items-center">
+          {/* Tap zone → screen player */}
+          <button
+            onClick={openScreen}
+            className="absolute inset-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            style={{ right: 64 }}
+            aria-label="Ouvrir le lecteur"
+          />
+
           {/* Artwork */}
           {artwork && (
             <motion.div
@@ -136,24 +135,21 @@ export function MiniPlayer() {
             </motion.div>
           )}
 
-          <div
-            className="relative z-10 flex flex-1 items-center justify-center gap-4 sm:gap-9"
-          >
+          {/* Contrôles */}
+          <div className="relative z-10 flex flex-1 items-center justify-center gap-1">
             <SkipButton seconds={15} direction="back" onClick={handleSkipBack} size={44} />
             <PlayPauseButton
               isPlaying={isPlaying}
               onClick={handlePlayPause}
-              size={50}
+              size={56}
               circleColor="white"
               iconColor="rgba(0,0,0,0.75)"
             />
             <SkipButton seconds={30} direction="forward" onClick={handleSkipForward} size={44} />
           </div>
 
-          <div
-            className="relative z-10 flex h-16 w-16 shrink-0 items-center justify-center"
-            data-no-open=""
-          >
+          {/* Up Next — bouton inactif */}
+          <div className="relative z-10 flex h-16 w-16 shrink-0 items-center justify-center">
             <ListVideo className="h-5 w-5 text-muted-foreground" />
           </div>
         </div>

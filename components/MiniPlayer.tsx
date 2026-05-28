@@ -99,7 +99,7 @@ export function MiniPlayer() {
       onDragEnd={handleSwipeUp}
     >
       <div
-        className="relative overflow-hidden rounded-xl bg-card shadow-xl border border-border/40"
+        className="relative max-w-225 mx-auto overflow-hidden rounded-xl bg-card shadow-xl border border-border/40"
         style={
           gradientColor
             ? { backgroundImage: `linear-gradient(to right, ${gradientColor}, transparent)` }
@@ -136,7 +136,7 @@ export function MiniPlayer() {
           )}
 
           {/* Contrôles */}
-          <div className="relative z-10 flex flex-1 items-center justify-center gap-1">
+          <div className="relative z-10 flex flex-1 items-center justify-center gap-1 sm:gap-12">
             <SkipButton seconds={15} direction="back" onClick={handleSkipBack} size={44} />
             <PlayPauseButton
               isPlaying={isPlaying}

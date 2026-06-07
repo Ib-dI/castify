@@ -1,0 +1,115 @@
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V5
+ * genre: atmospheric · macrostructure: Ecosystem Index · theme: Bloom
+ * tone: editorial-atmospheric-premium · anchor hue: warm amber (~40°)
+ * nav: N5 floating-pill · footer: Ft5 statement
+ * display: Geist Sans · outlier: Berkeley Mono (2 slots: nav wordmark + footer wordmark)
+ * accent-type: Redaction 35 (1 slot: hero tagline)
+ * paper-band: dark · display-style: geometric-sans · accent-hue: warm
+ * contrast: pass (46–50) · nav: N5 · footer: Ft5 · slop: pass (51–55)
+ * honest: pass (56) · chrome: pass (57) · tokens: pass (58)
+ * responsive: pass (59) · icons: pass (60) · mobile: pass (36, 59, 61–69)
+ */
+
+:root {
+  /* ── Canvas ──────────────────────────────────────────────────────────────── */
+  --hm-paper:        oklch(0.99  0.006 80);
+  --hm-paper-2:      oklch(0.96  0.008 75);
+  --hm-paper-3:      oklch(0.93  0.010 72);
+  --hm-rule:         oklch(0.88  0.010 72);
+  --hm-ink:          oklch(0.14  0.012 42);
+  --hm-ink-2:        oklch(0.30  0.014 50);
+  --hm-ink-muted:    oklch(0.50  0.018 60);
+  --hm-accent:       oklch(0.52  0.19  38);
+  --hm-accent-dim:   oklch(0.68  0.12  42);
+  --hm-focus:        oklch(0.60  0.18  40);
+  --hm-on-accent:    oklch(0.13  0.01  40);
+  --hm-scrim:        oklch(0.10  0.01  40 / 0.90);
+  --hm-on-dark:      oklch(0.96  0.008 78);
+  --hm-on-dark-muted: oklch(0.72 0.008 70);
+
+  /* ── Bloom overlays (light mode — barely visible warm tint) ─────────────── */
+  --hm-bloom-1: radial-gradient(ellipse at 75% 8%,  oklch(0.52 0.19 38 / 0.04) 0%, transparent 50%);
+  --hm-bloom-2: radial-gradient(ellipse at 15% 85%, oklch(0.52 0.19 38 / 0.03) 0%, transparent 45%);
+
+  /* ── Typography ──────────────────────────────────────────────────────────── */
+  --hm-font-display:  var(--font-geist-sans);
+  --hm-font-outlier:  var(--font-berkeley-mono);
+  --hm-font-accent:   var(--font-redaction);
+
+  /* ── Scale (major third 1.25, 16px base) ─────────────────────────────────── */
+  --hm-text-xs:      0.64rem;
+  --hm-text-sm:      0.8rem;
+  --hm-text-base:    1rem;
+  --hm-text-md:      1.25rem;
+  --hm-text-lg:      1.5625rem;
+  --hm-text-xl:      1.9531rem;
+  --hm-text-2xl:     2.4414rem;
+  --hm-text-3xl:     3.0518rem;
+  --hm-text-display: clamp(2rem, 4vw + 0.75rem, 3.5rem);
+
+  /* ── Spacing (4pt) ───────────────────────────────────────────────────────── */
+  --hm-space-3xs: 0.125rem;
+  --hm-space-2xs: 0.25rem;
+  --hm-space-xs:  0.5rem;
+  --hm-space-sm:  0.75rem;
+  --hm-space-md:  1rem;
+  --hm-space-lg:  1.5rem;
+  --hm-space-xl:  2.5rem;
+  --hm-space-2xl: 4rem;
+  --hm-space-3xl: 6rem;
+
+  /* ── Motion (Bloom = 0.9× scale) ────────────────────────────────────────── */
+  --hm-ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+  --hm-ease-in:     cubic-bezier(0.7, 0, 0.84, 0);
+  --hm-ease-io:     cubic-bezier(0.65, 0, 0.35, 1);
+  --hm-dur-micro:   108ms;
+  --hm-dur-short:   198ms;
+  --hm-dur-long:    378ms;
+
+  /* ── Z-index ─────────────────────────────────────────────────────────────── */
+  --hm-z-base:     1;
+  --hm-z-raised:   10;
+  --hm-z-dropdown: 100;
+  --hm-z-sticky:   200;
+  --hm-z-modal:    400;
+  --hm-z-toast:    500;
+
+  /* ── Nav pill ────────────────────────────────────────────────────────────── */
+  --hm-nav-bg:      oklch(0.97 0.006 78 / 0.82);
+  --hm-nav-border:  oklch(0.85 0.010 70 / 0.6);
+  --hm-nav-shadow:  0 2px 16px oklch(0.14 0.012 42 / 0.08);
+
+  /* ── Cards ───────────────────────────────────────────────────────────────── */
+  --hm-card-bg:        oklch(0.97 0.008 75);
+  --hm-card-border:    oklch(0.88 0.010 72);
+  --hm-card-hover-shadow: 0 4px 20px oklch(0.52 0.19 38 / 0.12);
+}
+
+/* ── Dark mode — atmospheric primary ─────────────────────────────────────── */
+.dark {
+  --hm-paper:        oklch(0.13  0.010 40);
+  --hm-paper-2:      oklch(0.18  0.012 42);
+  --hm-paper-3:      oklch(0.22  0.014 42);
+  --hm-rule:         oklch(0.30  0.008 42);
+  --hm-ink:          oklch(0.96  0.008 78);
+  --hm-ink-2:        oklch(0.80  0.010 72);
+  --hm-ink-muted:    oklch(0.58  0.014 62);
+  --hm-accent:       oklch(0.75  0.18  42);
+  --hm-accent-dim:   oklch(0.55  0.14  40);
+  --hm-focus:        oklch(0.70  0.19  55);
+  --hm-on-accent:    oklch(0.13  0.01  40);
+  --hm-scrim:        oklch(0.08  0.01  40 / 0.92);
+  --hm-on-dark:      oklch(0.96  0.008 78);
+  --hm-on-dark-muted: oklch(0.72 0.008 70);
+
+  --hm-bloom-1: radial-gradient(ellipse at 75% 8%,  oklch(0.75 0.18 42 / 0.07) 0%, transparent 50%);
+  --hm-bloom-2: radial-gradient(ellipse at 15% 85%, oklch(0.65 0.16 38 / 0.05) 0%, transparent 45%);
+
+  --hm-nav-bg:     oklch(0.18 0.012 42 / 0.85);
+  --hm-nav-border: oklch(0.30 0.008 42 / 0.7);
+  --hm-nav-shadow: 0 2px 20px oklch(0.07 0.008 40 / 0.5);
+
+  --hm-card-bg:           oklch(0.18 0.012 42);
+  --hm-card-border:       oklch(1 0 0 / 0.08);
+  --hm-card-hover-shadow: 0 4px 24px oklch(0.75 0.18 42 / 0.14);
+}

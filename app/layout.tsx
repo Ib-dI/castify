@@ -34,7 +34,7 @@ export default function RootLayout({
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <PlayerProvider>
             <Header />
-            <main className="mx-auto max-w-225 px-4 pt-4 pb-24">
+            <main className="mx-auto max-w-225 px-4 pt-20 pb-28">
               {children}
             </main>
             <PlayerArea />
